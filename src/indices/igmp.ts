@@ -5,6 +5,7 @@ import {
 	getValidBCBDate,
 } from '../engine/utils.js';
 import { IndexValue } from '../types/types.js';
+import { bcb_url } from './_urls.js';
 
 const logger = EconomicIndicesLogger.getInstance();
 
@@ -21,8 +22,9 @@ function calculateAnnualized(values: number[]): number {
 export async function fetchIGPM(
 	fallback?: IndexValue,
 ): Promise<IndexValue> {
+	const code = 189;
 	return fetchIndex({
-		url: 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados/ultimos/12?formato=json',
+		url: bcb_url(code, 'prazo', 12),
 		p: (data: any) => {
 			if (!Array.isArray(data) || data.length < 12) return null;
 
@@ -36,8 +38,7 @@ export async function fetchIGPM(
 		fb: fallback,
 		iname: 'IGPM',
 		hCfg: {
-			urlBuilder: () =>
-				'https://api.bcb.gov.br/dados/serie/bcdata.sgs.189/dados?formato=json',
+			urlBuilder: () => bcb_url(code, 'avg', null, 5),
 			p: (data: any) => {
 				if (!Array.isArray(data)) return [];
 

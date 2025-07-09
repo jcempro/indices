@@ -1,15 +1,15 @@
 import { fetchIndex } from '../engine/fetchIndex.js';
 import { IndexValue } from '../types/types.js';
-import { getValidBCBDate, parseNumber } from '../engine/utils.js';
+import { parseNumber } from '../engine/utils.js';
+import { bcb_url } from './_urls.js';
 
 export async function fetchSelic(
 	fallback?: IndexValue,
 ): Promise<IndexValue> {
-	const fiveYearsAgo = getValidBCBDate(5);
-	const historicalUrl = `https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados?formato=json&dataInicial=${fiveYearsAgo}`;
+	const code = 432;
 
 	return fetchIndex({
-		url: 'https://api.bcb.gov.br/dados/serie/bcdata.sgs.432/dados/ultimos/1?formato=json',
+		url: bcb_url(code, `prazo`, 1),
 		p: (data: any) => {
 			if (!data?.length) return null;
 			return parseNumber(data[0].valor);
@@ -17,7 +17,7 @@ export async function fetchSelic(
 		fb: fallback,
 		iname: 'SELIC',
 		hCfg: {
-			urlBuilder: () => historicalUrl,
+			urlBuilder: () => bcb_url(code, `avg`, null, 5),
 			p: (data: any) => {
 				if (!Array.isArray(data)) return [];
 				return data.map((item) => parseNumber(item.valor));
