@@ -32,61 +32,63 @@ export async function fetchIndex<T = any>(
 		hCfg,
 	} = params;
 
-	try {
-		logger.log(`> '${iname}'`, url);
+	logger.log(`'${iname}', current:`, url);
+	const currentData: IndexValue = (await (async () => {
+		try {
+			// 1. Busca dados atuais (com tratamento correto do Response)
+			return await fetchWithRetry(
+				url,
+				async (response) => {
+					if (!response.ok) {
+						throw new Error(`HTTP error! status: ${response.status}`);
+					}
 
-		// 1. Busca dados atuais (com tratamento correto do Response)
-		const currentData = await fetchWithRetry(
-			url,
-			async (response) => {
-				if (!response.ok) {
-					throw new Error(`HTTP error! status: ${response.status}`);
-				}
+					const data = await response.json();
+					const parsed = p(data);
 
-				const data = await response.json();
-				const parsed = p(data);
-
-				if (parsed === null || parsed === undefined) {
-					throw new Error(`Invalid ${iname} data structure`);
-				}
-				return parsed;
-			},
-			fOpt,
-		);
-
-		// 2. Busca dados históricos (se configurado)
-		let historicalValues: number[] = [];
-		let historicalUrl: string | undefined;
-		if (hCfg) {
-			try {
-				historicalUrl = hCfg.urlBuilder(url);
-				historicalValues = await fetchWithRetry(
-					historicalUrl,
-					async (response) => {
-						const data = await response.json();
-						return hCfg.p(data);
-					},
-					{ ...fOpt, timeout: 15000 }, // Timeout maior para históricos
-				);
-			} catch (error) {
-				logger.error(
-					`Failed to fetch historical ${iname} data`,
-					error,
-				);
-			}
+					if (parsed === null || parsed === undefined) {
+						throw new Error(`Invalid ${iname} data structure`);
+					}
+					return parsed;
+				},
+				fOpt,
+			);
+		} catch (error) {
+			logger.error(`${iname}: current fault, '${url}', data:`, error);
+			return fb ?? createfbIndex();
 		}
+	})()) as IndexValue;
 
-		// 3. Formata a resposta com as URLs de origem
-		const result = formatIndexValue(currentData, historicalValues);
-		result.src = [url];
-		if (historicalUrl) {
-			result.src.push(historicalUrl);
+	// 2. Busca dados históricos (se configurado)
+	let historicalValues: number[] = [];
+	let historicalUrl: string | undefined;
+	if (hCfg) {
+		try {
+			historicalUrl = hCfg.urlBuilder(url);
+			logger.log(`'${iname}', avg:`, historicalUrl);
+			historicalValues = await fetchWithRetry(
+				historicalUrl,
+				async (response) => {
+					const data = await response.json();
+					return hCfg.p(data);
+				},
+				{ ...fOpt, timeout: 15000 }, // Timeout maior para históricos
+			);
+		} catch (error) {
+			logger.error(
+				`${iname}: historical fault, '${historicalUrl}', data:`,
+				error,
+			);
 		}
-		return result;
-	} catch (error) {
-		logger.error(`Failed to fetch ${iname} data:`, error);
-		return fb ?? createfbIndex();
 	}
+
+	// 3. Formata a resposta com as URLs de origem
+	const result = formatIndexValue(currentData, historicalValues);
+	result.src = [url];
+	if (historicalUrl && historicalValues) {
+		result.src.push(historicalUrl);
+	}
+	return result;
 }
 
 // Helpers (mantidos exatamente como estão)
