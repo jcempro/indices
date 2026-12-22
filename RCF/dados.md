@@ -1,0 +1,28 @@
+# Dados e fronteiras
+
+## I1–7 e I12–17 · obtenção
+
+Adaptador versionado declara HTTPS, provedor, parâmetros, calendário, unidade, moeda, limites, licença e revisão. Hoje a coleta de origem é do produtor. Leituras concorrentes equivalentes compartilham resultado por origem, consulta, série, janela, frequência, unidade e versão. Rejeitar redirecionamento, resposta excessiva, código ou tipo inválido, prazo excedido, competência aberta em São Paulo, ordem inválida, duplicata, lacuna ou perda de precisão. Até duas retentativas transitórias espaçadas respeitando Retry-After. Conservar a evidência datada e tentar alternativa somente sob mesma metodologia homologada.
+
+| Identificador | Regra e prova |
+|---|---|
+| 433 | IPCA Brasil mensal desde 1995-01. Confrontar variação com razão IBGE 1737/2266 nacional, admitindo arredondamento da fonte. Só a última divulgação pode atrasar um mês com aviso. |
+| 4390 e 4391 | Selic e CDI efetivos mensais SGS desde 1995-01. Percentual dividido por 100. Meta anual não substitui observação. |
+| 195 | Poupança SGS desde 2012-06, dia 1º ao próximo dia 1º. Conferir os dois extremos. Excluir aniversários intermediários. |
+| ibov, idiv, sp500, ifix | [CVM, lâminas de fundos, ODbL](https://dados.cvm.gov.br/dataset/fi-doc-lamina). Variação mensal do índice de referência em BRL, sem cotas, cadastros, ETF, dividendos somados ou câmbio duplicado. Manter atribuição e licença nas derivações. IFIX indisponível até prova específica. Para retornos de níveis exigir n+1 preços ajustados contínuos. |
+
+I2–4 e I13. Idade UTC admissível de zero até menos de 30 dias ou prazo menor do provedor. Derivação expira com o primeiro insumo. Leitura, recálculo ou falha não renovam coleta. Diferenciar ausência, nulo, zero e falha. Sem substituição silenciosa. Cache de sessão, integridade local, atualização da tela e alternativa manual pertencem ao consumidor porque dependem da execução privada.
+
+## I10–12 e I14 · referências
+
+Disponibilizar correção parametrizada por razão de números-índice nacionais positivos em intervalo fechado completo, com deflação e sem arredondamentos intermediários. No adaptador v1 a referência de R$ 3.000 de dezembro de 2026 só evolui após divulgação de janeiro de 2027. Política de preço, cobrança e exemplo pedagógico permanecem no consumidor. PTAX só com calendário homologado, fechamento, competência, dia e validade até a virada local. Não extrapolar nem usar média semanal. Sem evidência, manter r/p nulos. Não apagar valores anteriormente válidos para simular indisponibilidade.
+
+## I14–19 e I30 · contrato v1
+
+`/indicadores.json` em UTF-8 compacto até 32 KiB. v=1, d com os quatro códigos SGS, b com bolsas independentes, o com perfis, s com composições, r com referência ou null, p com câmbio ou null. h é SHA-256 hexadecimal da serialização JSON sem h. HTTPS e cadeia de publicação atestam a origem. Cada série contém m (último YYYY-MM), t (coleta Unix ms), a (inteiros mensais crescentes em tempo, frações em escala 10⁶ para 195 e 10⁴ nas demais, intervalo (−1,1]), j (resumos). De 120 a 1440 meses para d, mínimo 60 para b. Preservar todo o histórico anterior, inclusive além de 120. Validar todas as janelas cobertas de 12, 36, 60 e 120. Resumo em frações, 12 decimais, nesta ordem
+
+1. Equivalente geométrica mensal e anual, média aritmética e mediana.
+2. Acumulado recente de 12 meses e diferença sobre os 12 imediatamente anteriores (null se janela 12).
+3. Perda anual de poder de compra, repetição da mensal e equivalente mensal dos 12 recentes.
+
+APIs segregadas em `/api/v1/` com versão, origem e corte aplicáveis. `constantes.json` fixa unidades, escalas e códigos. `series/{id}.json` contém só observações. `aprendizado/{id}.json` identifica método, treino, validade, erros e parâmetros. Resumos determinísticos e modelos mensal e anual independem do treino. Código desconhecido não gera série. Fonte indisponível não recebe zeros.

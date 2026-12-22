@@ -1,0 +1,53 @@
+{
+  "id": "FT-001",
+  "nome": "Consolidação e distribuição de indicadores",
+  "escopo": "Técnico",
+  "objetivo": "Conciliar #1, #2 e transferência I1–I30. Preservar clientes, dados e produtor até prova pública.",
+  "prioridade": "alta",
+  "status": "em andamento",
+  "inicio": "2026-12-22T17:05:56-03:00",
+  "atualizacao": "2026-12-22T20:10:52.680Z",
+  "conclusao": null,
+  "etapas": [
+    [
+      "Diagnóstico e contratos",
+      "Inventariar árvore e API",
+      "Conciliar demandas e delimitar RCF"
+    ],
+    [
+      "Governança",
+      "Verificar origem e preservar edições",
+      "Integrar atualização e hooks"
+    ],
+    [
+      "Motor",
+      "Compor séries e estatísticas",
+      "Separar aprendizagem e validar equivalência"
+    ],
+    [
+      "Fontes",
+      "Validar coletas e sobreposição",
+      "Reter histórico e testar reversão"
+    ],
+    [
+      "Site",
+      "Gerar APIs e documentação",
+      "Validar laboratório e clientes"
+    ],
+    [
+      "Distribuição",
+      "Isolar automação e verificar Pages",
+      "Comprovar cobertura pública e encaminhar evidências"
+    ]
+  ],
+  "etapa": 2,
+  "tarefa": 1,
+  "dependencias": "Ordem declarada. Motor independente da substituição operacional. Distribuição depende de autorização e validação integral.",
+  "registro": [
+    "dev bb30744. main local +3/-74. origin/main 142502f só difere da base comum em dist/indices.json. Pages legacy main /. Não integrar árvore alheia nem publicar fonte privada.",
+    "Alterações prévias em src, dist, exclusões ipcaPlus.ts e dist/indices.json, AGENTS e .agents não rastreados. Memória legada de blog sem FT aplicável. Sem TODO de implementação identificado ou PR aberto. #1 modelos de 17 séries. #2 governança, renovação, Pages. I30 exige controle paralelo.",
+    "MACHINE_ID=windows-local DATA_REF=202612221708 Git proprietário SYSTEM. Exceção safe.directory restrita ao processo após conferência do config e hooks. Node 24 disponível como segundo executável. Localworker auditoria em curso.",
+    "Conflito de origem do atualizador legado v0.0.17 com Axiotrel v0.1.25. Preservar até resolução. Próximo passo registrar fronteiras e aceite.",
+    "RCF modularizado. HTTP 200 TR 145 B e controle 12047 B com 7 séries e 28 perfis. /indicadores.json no destino 404. ZIP oficial SHA-256 verificado. Cópia local da governança legada. Aguardando decisão de troca e efeitos remotos."
+  ]
+}
