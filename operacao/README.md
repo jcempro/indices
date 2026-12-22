@@ -1,9 +1,15 @@
-# Ativação controlada
+# Publicação por branch
 
-Os dois YAML são candidatos inativos. O Pages atual serve a raiz de main. Não integrar o desenvolvimento enquanto esse modo expuser a árvore inteira.
+A fonte de desenvolvimento fica em dev. A raiz de main contém o site, a API estática, a licença, uma apresentação, o workflow e o identificador da fonte aprovada. O Pages acompanha a raiz de main no domínio configurado. A publicação local lança a implantação automática do GitHub. A atualização semanal solicita a montagem de Pages com permissão própria após a promoção. Não ativar um segundo cron.
 
-1. Conciliar o AGENTS legado com o ZIP oficial verificado e preservar a memória local. `GOVERNANCE_ZIP` aponta para o arquivo de [Axiotrel v0.1.25](https://github.com/Axiotrel/governance/releases/tag/v0.1.25). Antes da instalação, `npm run agents:update -- --check` confere apenas a versão fixada e retorna 2 por instalação pendente. O bootstrap de verificação não executa scripts baixados. Com núcleo instalado, usar o atualizador oficial. Revalidar os comandos e as extensões locais de publish e release. O veto de release é obrigatório.
-2. Reconciliar a API TR de main com dev sem absorver edições locais alheias. Validar em ambiente isolado inclusive o cliente Node. Congelar dependências num lock reproduzível antes da ativação. Provar que a montagem inclui somente a lista positiva do gerador e revisar a permissão de distribuição por fonte.
-3. Com autorização administrativa, selecionar GitHub Actions como fonte do Pages e preservar domínio e HTTPS. Confirmar permissão para propostas de alteração por Actions e exigir revisão em main. Substituir o workflow semanal pelo homônimo desta pasta e adicionar pages.yml a .github/workflows na mesma revisão validada. Sem cron paralelo.
-4. Conferir renovação manual, agendada, sem mudanças, falha parcial e total, reexecução, proposta, revisão e merge. O hook publish prepara os arquivos locais. O job separado implanta o artefato de main. Validar origem, CORS, validade e conteúdo no navegador real.
-5. Reverter por nova revisão conferida, sem apagar o histórico. Repetir o teste de compatibilidade e as provas I30. A publicação do site não autoriza retirar o produtor anterior.
+## Preparação
+
+Usar clone com todo o histórico e origin atualizado. A CI restaura os dados de main sobre a revisão indicada em .github/source-revision numa branch de coleta descartável. Copiar operacao/dependencias.json para package-lock.json em ambiente limpo e usar npm ci --ignore-scripts. O workflow verifica o pacote e executa testes antes de promover. O despacho manual começa em modo ensaio.
+
+## Promoção assistida
+
+Executar npm run check e npm run publish em dev revisada. Conferir a troca de __tmp__pages.txt, que aponta para uma pasta imutável. Executar scripts/testar-worker.mjs e scripts/testar-legado.mjs com Node e essa pasta. node scripts/promover.ts ensaiar reconstrói a árvore permitida com índice Git isolado. Após conferência, node scripts/promover.ts preparar envia uma branch temporária paginas com o conteúdo aprovado. Conferir o SHA remoto, as rotas, o domínio, as diferenças e a ausência de conteúdo privado. Somente com autorização usar node scripts/promover.ts promover SHA. O comando compara árvore e pai e envia sem força. Sem diferença de árvore, nenhuma publicação.
+
+## Recuperação
+
+Se a coleta falhar, manter o último conjunto e sua data. Nunca ajustar timestamps de fontes não verificadas. Se a implantação falhar, conferir a revisão, solicitar outra montagem ou reconstituir com a última fonte válida e as séries vigentes em outra branch. Comparar com o histórico e o piso independente e repetir o procedimento. Não avançar o consumidor durante recuperação. Conferir HTTPS, CORS, resumos, controle paralelo e vigência nos dois ambientes.

@@ -1,5 +1,7 @@
 # Distribuição e aceite
 
+TR em /dist/indices.json segue o método de src/indices/tr.ts da revisão 45447ad. Consultar SGS 226 com datas DD/MM/AAAA. Calcular a média de todos os aniversários por mês de início e compor 12 meses incluindo o corrente, com arredondamento em porcentagem a duas casas na entrada, nas médias e no resultado. Dados insuficientes ou HTTP inválido mantêm a coleta anterior. O zero de contingência do bundle antigo não comprova nova observação. Manter os controles 142502f em /dist/indices-v1.json e /dist/run-v1.js. As matrizes e o consolidado são independentes desse cliente.
+
 O publish monta atomicamente o site e a API e conserva a última saída até validar a sucessora. Renovação em branch temporária. O Pages já configurado para a raiz de main recebe somente a entrega verificada, com revisão de origem vinculada. No modo de publicação por branch, o workflow de Pages do GitHub executa a implantação após integração verificada. Nenhuma geração de release ou transferência de segredo entre repositórios.
 
 O Worker original deve responder inclusive na primeira consulta sem cache, preservar o contrato assíncrono em Node e navegador, resolver erro e prazo excedido e tolerar indisponibilidade de Worker. A cópia de controle permanece identificada. Mudança de mecanismo exige teste de consulta direta, sem depender da demonstração.

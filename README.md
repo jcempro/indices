@@ -1,9 +1,9 @@
 <!-- AI-PROCESSED -->
 # Índices econômicos
 
-[Implementações em andamento](IMPLEMENTACOES.md) · [Contratos e critérios de aceite](RCF.md) · [Repositório](https://github.com/jcempro/indices)
+[Operação do Pages](operacao/README.md) · [Implementações em andamento](IMPLEMENTACOES.md) · [Contratos e critérios de aceite](RCF.md) · [Repositório](https://github.com/jcempro/indices)
 
-A API anterior atende [TR](https://indices.jcem.pro/dist/indices.json). A versão candidata acrescenta IPCA, CDI, Selic, poupança, Ibovespa, IDIV e S&P 500 BRL. O site candidato e a troca de consumidor dependem da publicação verificada. Não há release do produto.
+A API anterior atende [TR](https://indices.jcem.pro/dist/indices.json). O [laboratório](https://indices.jcem.pro/) reúne 16 indicadores e oferece [consolidado](https://indices.jcem.pro/indicadores.json), [matriz mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json). O IFIX e a migração do consumidor dependem de provas adicionais. Não há release do produto.
 
 ## Verificar localmente
 
@@ -34,4 +34,4 @@ Se uma publicação falhar, recupere o último arquivo válido do histórico em 
 
 ## Fontes e limites
 
-O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou a série, conforme [registro de origem](dados/origem.json). Foram recalculados resumos, perfis e composições. A conferência incremental cobre as últimas competências do [BCB](https://dadosabertos.bcb.gov.br/), o [IPCA do IBGE](https://sidra.ibge.gov.br/tabela/1737) e retornos de referência das [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O histórico anterior à sobreposição ainda depende do controle. O consolidado não contém cadastros de fundos. IFIX e as demais séries sem fonte validada são identificados como indisponíveis nos modelos da [issue 1](https://github.com/jcempro/indices/issues/1).
+O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou a série, conforme [registro de origem](dados/origem.json). Foram recalculados resumos, perfis e composições. A conferência incremental cobre as últimas competências do [BCB](https://dadosabertos.bcb.gov.br/), o [IPCA do IBGE](https://sidra.ibge.gov.br/tabela/1737) e retornos de referência das [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O histórico anterior à sobreposição ainda depende do controle. O consolidado não contém cadastros de fundos. IFIX permanece identificado como indisponível nos modelos da [issue 1](https://github.com/jcempro/indices/issues/1).

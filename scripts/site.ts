@@ -39,10 +39,13 @@ const legado = (arquivo: string) =>
 		'142502fd7e149278f40cdc38a79e3215b3d85b7a:' + arquivo,
 	]);
 const clientes = validarClientes(legado);
-const arquivoTR = execFileSync('git', [
-	'show',
-	revisao + ':dist/indices.json',
-]);
+const arquivoTR =
+	(
+		(process.env.GITHUB_ACTIONS === 'true'||process.env.TR_CONFERIDA==='1') &&
+		existsSync('__tmp__tr-conferida.json')
+	) ?
+		readFileSync('__tmp__tr-conferida.json')
+	:	execFileSync('git', ['show', revisao + ':dist/indices.json']);
 validarTR(JSON.parse(arquivoTR.toString()));
 const out = resolve(saida);
 mkdirSync(out);
@@ -111,6 +114,8 @@ gravar(
 		'\n}',
 );
 gravar('dist/indices.json', arquivoTR);
+gravar('dist/indices-v1.json',legado('dist/indices.json'));
+gravar('.nojekyll', '');
 gravar('CNAME', legado('CNAME'));
 const demo = legado('index.html').toString();
 const carregador = /<script>[^<]*assets\/js\/main\.js[^<]*<\/script>/;

@@ -12,7 +12,7 @@
 <div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div>
 <section id="series"><h2>Séries históricas</h2><p>Variação do mês em percentual e retorno acumulado em 12 meses. Para a PNAD, consulte a taxa observada e a média de 12 meses. Para o IBC-Br, compare a variação do nível sem ajuste sazonal. Cada nome abre as observações da série.</p>
 <table><thead><tr><th>Indicador</th><th>Mês</th><th>No mês</th><th>12 meses</th><th>Modelo</th></tr></thead><tbody>{{linhas}}</tbody></table>
-<p class="nota">{{faltantes}} sem série mensal homologada neste conjunto. A <a href="dist/indices.json">TR da API anterior</a> mantém sua própria metodologia.</p></section>
+<p class="nota">{{faltantes}} sem série mensal homologada neste conjunto. A <a href="dist/indices.json">TR da API anterior</a> compõe médias dos aniversários de 12 meses, incluindo o mês em curso. Na matriz, a TR usa apenas períodos fechados de primeiro a primeiro.</p></section>
 <section id="api"><h2>API em JSON</h2><p>Leia por HTTPS, sem chave. No IBC-Br, o resultado da divisão é o nível da série. Nos demais casos, divida cada observação inteira pela escala da série para obter uma fração. Um valor de 36 na escala 10.000 equivale a 0,36%.</p>
 <div class="links"><a href="indicadores.json">Consolidado v1 ↓</a><a href="api/v1/constantes.json">Catálogo ↓</a><a href="api/v1/complementos.json">Complementares ↓</a><a href="api/v1/mensal.json">120 meses ↓</a><a href="api/v1/anual.json">10 anos ↓</a></div>
 <pre><code>const url = new URL('/api/v1/series/433.json', location.origin)

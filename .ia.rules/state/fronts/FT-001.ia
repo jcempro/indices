@@ -1,3 +1,3 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
-origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=5/6|tarefa=2/2
-Axiotrel 0.1.25 instalada. Autorizada correção do Worker e publicação. 16 séries com matrizes e datas próprias. IFIX pendente. Validar Worker direto, implantação e recuperação. Preservar controle e edições de trabalho.
+origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=1/2
+Axiotrel 0.1.25 instalada. Autorizada correção do Worker e publicação. 16 séries com matrizes e datas próprias. IFIX pendente. Worker direto conferido. Verificar implantação, renovação e recuperação remotas. Preservar controle e edições de trabalho.

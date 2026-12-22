@@ -29,10 +29,10 @@ exports.execute = function executar({ rootDir, operation, args }) {
 		opts,
 	);
 	// Só promover a saída completa. A pasta anterior permanece intacta.
- const ponteiro=resolve(rootDir,novo+'.txt');
- writeFileSync(ponteiro,novo,{flag:'wx'});
- renameSync(ponteiro,resolve(rootDir,destino+'.txt'));
- const fim=Date.now();
+	const ponteiro = resolve(rootDir, novo + '.txt');
+	writeFileSync(ponteiro, novo, { flag: 'wx' });
+	renameSync(ponteiro, resolve(rootDir, destino + '.txt'));
+	const fim = Date.now();
 	return {
 		contract: 1,
 		hook: 'publish',

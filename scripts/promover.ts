@@ -1,0 +1,190 @@
+import { execFileSync } from 'node:child_process';
+import {
+	readFileSync,
+	writeFileSync,
+	readdirSync,
+	lstatSync,
+} from 'node:fs';
+import { resolve, join } from 'node:path';
+import { randomUUID } from 'node:crypto';
+import { strict as assert } from 'node:assert';
+import { validarEntrega, preservar, todas } from '../motor/pacote.ts';
+import { validarExtras } from '../motor/complementos.ts';
+import { modelos } from '../motor/modelos.ts';
+import { validarTR } from '../site/consulta-legada.ts';
+
+const [modo, confirmado] = process.argv.slice(2);
+assert(['ensaiar', 'preparar', 'promover'].includes(modo));
+const env = {
+	...process.env,
+	GIT_INDEX_FILE: resolve('__tmp__index-' + randomUUID()),
+};
+const executar = (args: string[], input?: Buffer | string) =>
+	execFileSync('git', args, { input, env, windowsHide: true });
+const git = (...args: string[]) => executar(args).toString().trim();
+const main = git('rev-parse', 'origin/main'),
+	fonte = git('rev-parse', 'HEAD');
+const remote = (ref: string) =>
+	git(
+		'ls-remote',
+		'--exit-code',
+		'origin',
+		'refs/heads/' + ref,
+	).split(/\s/)[0];
+assert.match(
+	git('remote', 'get-url', 'origin'),
+	/^(?:https:\/\/github\.com\/|git@github\.com:)jcempro\/indices(?:\.git)?$/i,
+);
+const pasta = readFileSync('__tmp__pages.txt', 'utf8').trim();
+assert.match(pasta, /^__tmp__pages-[a-f0-9-]{36}$/);
+const ler = (nome: string) => readFileSync(join(pasta, nome));
+const json = (nome: string) => JSON.parse(ler(nome).toString());
+const pacote = validarEntrega(ler('indicadores.json')).pacote;
+const extras = validarExtras(json('api/v1/complementos.json'));
+const tr = validarTR(json('dist/indices.json'));
+const anterior = (nome: string) =>
+	executar(['show', main + ':' + nome]);
+const controle = validarTR(
+	JSON.parse(anterior('dist/indices.json').toString()),
+);
+for (const [k, x] of Object.entries(controle.indices)) {
+	const y = tr.indices[k];
+	assert(y && Date.parse(y.updated!) >= Date.parse(x.updated!));
+	if (y.updated === x.updated) assert.deepEqual(y, x);
+}
+assert(Date.parse(tr.updated!) >= Date.parse(controle.updated!));
+if (main !== '142502fd7e149278f40cdc38a79e3215b3d85b7a') {
+	preservar(
+		validarEntrega(anterior('indicadores.json'), false).pacote,
+		pacote,
+	);
+	const anteriores = validarExtras(
+		JSON.parse(anterior('api/v1/complementos.json').toString()),
+		Date.now(),
+		true,
+	);
+	preservar(
+		{ d: anteriores, p: null, r: null },
+		{ d: extras, p: null, r: null },
+	);
+}
+const arquivos = [
+	'.nojekyll',
+	'CNAME',
+	'index.html',
+	'legado.html',
+	'404.html',
+	'lab.js',
+	'demo.js',
+	'estilo.css',
+	'indicadores.json',
+	'dist/run.js',
+	'dist/run-v1.js',
+	'dist/indices.json',
+	'dist/indices-v1.json',
+	'assets/js/main.js',
+	'api/v1/constantes.json',
+	'api/v1/complementos.json',
+	'api/v1/mensal.json',
+	'api/v1/anual.json',
+];
+const modelo = modelos(pacote, pacote.d[433].m, extras);
+for (const k of ['mensal', 'anual'] as const)
+	assert.deepEqual(json('api/v1/' + k + '.json'), modelo[k]);
+for (const [id, x] of Object.entries({
+	...extras,
+	...todas(pacote),
+})) {
+	const path = 'api/v1/series/' + id + '.json';
+	arquivos.push(path);
+	const serie = json(path);
+	assert.deepEqual(serie.a, x.a);
+	assert.equal(serie.t, x.t);
+	assert.equal(serie.m, x.m);
+	if (Object.hasOwn(pacote.o, id)) {
+		const perfil = 'api/v1/aprendizado/' + id + '.json';
+		arquivos.push(perfil);
+		assert.equal(json(perfil).controle, pacote.h);
+	}
+}
+const lista = readdirSync(pasta, {
+	recursive: true,
+	encoding: 'utf8',
+})
+	.filter((f) => !lstatSync(join(pasta, f)).isDirectory())
+	.map((f) => f.replaceAll('\\', '/'));
+assert.deepEqual(lista.sort(), arquivos.sort());
+assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
+assert(ler('index.html').includes(pacote.h));
+const entradas = new Map<string, Buffer>();
+for (const path of arquivos) {
+	assert(lstatSync(join(pasta, path)).isFile());
+	const conteudo = ler(path);
+	assert(conteudo.length || path === '.nojekyll');
+	entradas.set(path, conteudo);
+}
+const workflow = '.github/workflows/run-node-cron.yml';
+entradas.set(workflow, executar(['show', fonte + ':' + workflow]));
+entradas.set('.github/source-revision', Buffer.from(fonte + '\n'));
+entradas.set('LICENSE', anterior('LICENSE'));
+entradas.set(
+	'README.md',
+	Buffer.from(
+		'# Índices econômicos\n\n[Site e API](https://indices.jcem.pro/) · [Código, contratos e testes](https://github.com/jcempro/indices/tree/' +
+			fonte +
+			') · [Desenvolvimento](https://github.com/jcempro/indices/tree/dev)\n\nEsta branch contém a publicação verificada do GitHub Pages.\n',
+	),
+);
+git('read-tree', '--empty');
+let index = '';
+for (const [nome, bytes] of entradas) {
+	const hash = executar(['hash-object', '-w', '--stdin'], bytes)
+		.toString()
+		.trim();
+	index += '100644 ' + hash + '\t' + nome + '\n';
+}
+executar(['update-index', '--index-info'], index);
+const tree = git('write-tree');
+console.log({ main, fonte, tree, arquivos: entradas.size });
+if (tree === git('rev-parse', main + '^{tree}')) {
+	console.log('Sem mudança');
+	process.exit(0);
+}
+if (modo === 'ensaiar') process.exit(0);
+assert.equal(remote('main'), main);
+const branch = 'paginas/' + tree.slice(0, 16);
+if (modo === 'preparar') {
+	git('merge-base', '--is-ancestor', fonte, 'origin/dev');
+	const sha = git(
+		'commit-tree',
+		tree,
+		'-p',
+		main,
+		'-m',
+		'Atualizar site e APIs validados a partir de ' +
+			fonte.slice(0, 12),
+	);
+	git('branch', branch, sha);
+	git(
+		'push',
+		'origin',
+		'refs/heads/' + branch + ':refs/heads/' + branch,
+	);
+	assert.equal(remote(branch), sha);
+	writeFileSync('__tmp__candidato-' + tree + '.txt', sha);
+	console.log('Candidato', sha, branch);
+	if (process.env.GITHUB_OUTPUT) requireOutput(sha);
+} else {
+	assert.match(confirmado, /^[a-f0-9]{40}$/);
+	assert.equal(remote(branch), confirmado);
+	assert.equal(git('rev-parse', confirmado + '^{tree}'), tree);
+	assert.equal(git('show', '-s', '--format=%P', confirmado), main);
+	git('push', 'origin', confirmado + ':refs/heads/main');
+	assert.equal(remote('main'), confirmado);
+	console.log('Integrado', confirmado);
+}
+function requireOutput(sha: string) {
+	writeFileSync(process.env.GITHUB_OUTPUT!, 'sha=' + sha + '\n', {
+		flag: 'a',
+	});
+}
