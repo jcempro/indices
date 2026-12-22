@@ -13,6 +13,8 @@ import cfg from '../config/indicadores.json' with { type: 'json' };
 import { validarEntrega, todas } from '../motor/pacote.ts';
 import { escala, exigir } from '../motor/calculo.ts';
 import { modelos, nomes, metodo } from '../motor/modelos.ts';
+import { validarClientes } from '../motor/legado.ts';
+import { validarTR } from '../site/consulta-legada.ts';
 
 const [arquivo, saida, ref = 'origin/main'] = process.argv.slice(2);
 exigir(
@@ -22,6 +24,16 @@ exigir(
 exigir(['HEAD', 'origin/main'].includes(ref), 'Referência inválida');
 const { pacote, auditoria } = validarEntrega(readFileSync(arquivo));
 const dados = todas(pacote);
+const revisao = execFileSync(
+	'git',
+	['rev-parse', '--verify', ref + '^{commit}'],
+	{ encoding: 'utf8' },
+).trim();
+const legado = (arquivo: string) =>
+	execFileSync('git', ['show', revisao + ':' + arquivo]);
+const clientes = validarClientes(legado);
+const arquivoTR = legado('dist/indices.json');
+validarTR(JSON.parse(arquivoTR.toString()));
 const out = mkdtempSync(resolve('__tmp__site-'));
 for (const pasta of [
 	'dist',
@@ -34,32 +46,20 @@ const gravar = (nome: string, v: string | Uint8Array) =>
 	writeFileSync(join(out, nome), v, { flag: 'wx' });
 const json = (nome: string, v: unknown) =>
 	gravar('api/v1/' + nome + '.json', JSON.stringify(v));
-const legado = (arquivo: string) =>
-	execFileSync('git', ['show', ref + ':' + arquivo]);
 // PROTECAO: publicar unicamente os artefatos legados do commit selecionado.
-const tr = JSON.parse(legado('dist/indices.json').toString());
-exigir(
-	Number.isFinite(tr.indices.tr.current) &&
-		Date.parse(tr.indices.tr.updated) > 0 &&
-		Date.parse(tr.updated) > 0,
-	'TR ausente',
-);
-for (const arq of [
-	'dist/indices.json',
-	'dist/run.js',
-	'assets/js/main.js',
-	'CNAME',
-])
-	gravar(arq, legado(arq));
+for (const [nome, bytes] of clientes) gravar(nome, bytes);
+gravar('dist/indices.json', arquivoTR);
+gravar('CNAME', legado('CNAME'));
 const demo = legado('index.html').toString();
-const cliente = legado('assets/js/main.js').toString();
-// A demonstração estática local também usa o bundle publicado, sem servidor TS.
-exigir(
-	cliente.includes('src/run.ts?t='),
-	'Revisar carregador legado',
+const carregador = /<script>[^<]*assets\/js\/main\.js[^<]*<\/script>/;
+exigir(carregador.test(demo), 'Revisar carregador legado');
+gravar(
+	'legado.html',
+	demo.replace(
+		carregador,
+		'<script defer src="dist/run.js"></script><script defer src="demo.js"></script>',
+	),
 );
-gravar('demo.js', cliente.replace('src/run.ts?t=', 'dist/run.js?t='));
-gravar('legado.html', demo.replace('assets/js/main.js', 'demo.js'));
 gravar('indicadores.json', JSON.stringify(pacote));
 const corte = dados['433'].m;
 const catalogo = Object.entries(nomes).map(([id, nome]) => ({
@@ -155,13 +155,13 @@ gravar(
 	).code,
 );
 await build({
-	entryPoints: ['site/lab.tsx'],
+	entryPoints: { lab: 'site/lab.tsx', demo: 'site/legado.ts' },
 	bundle: true,
 	minify: true,
 	jsx: 'automatic',
 	jsxImportSource: 'preact',
 	target: 'es2022',
-	outfile: join(out, 'lab.js'),
+	outdir: out,
 });
 renameSync(out, saida);
 console.log('Artefatos validados', saida, pacote.h);

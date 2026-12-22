@@ -20,6 +20,12 @@ Abra [o laboratório](http://127.0.0.1:4173/) e selecione série e janela. Os c�
 
 O destino de build deve ser novo. A montagem lê a API legada da referência Git indicada, sem editar a árvore de trabalho. Use `HEAD` somente após incorporar a TR validada. O comando Vite original `npm run build` continua separado e escreve em dist. Para regenerar o acompanhamento use `npm run ft`.
 
+### Compatibilidade do cliente anterior
+
+O build do site fixa uma única revisão Git e confere os dois scripts de navegador contra os bytes públicos de `142502f`. Mudanças nesses scripts exigem revisão dos contratos e das assinaturas em `motor/legado.ts`. A TR pode ser renovada separadamente. Execute `node scripts/testar-legado.mjs __tmp__preview` para testar o cliente Node sem rede.
+
+No Chrome sem cache, o Worker de `dist/run.js` falhou e a chamada direta a `ECONIDX.getIndices()` ficou sem resposta. A demonstração candidata em `legado.html` limita a espera e consulta `dist/indices.json` em caso de falha, identificando a origem e a data. Se a resposta estática também falhar, a tela indica indisponibilidade e permite nova tentativa. Essa recuperação é exclusiva da demonstração. Os clientes que importam o bundle anterior diretamente conservam seu comportamento.
+
 ## Renovar e recuperar
 
 `npm run api:refresh -- __tmp__candidato.json` consulta HTTPS e escreve somente se houver diferença. Em falha parcial, a data da série retida não avança. Em falha total, o comando falha sem substituir a base. Guarde a versão anterior. Compare o candidato com ela via `node scripts/conferir.ts __tmp__candidato.json __tmp__conferido.json dados/indicadores.json`. O segundo caminho deve ser novo. Confirme o corte, as datas e a proveniência. Nunca atualize o piso histórico na rotina semanal.

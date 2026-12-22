@@ -2,6 +2,7 @@
   "versao": 1,
   "validadeMs": 2592000000,
   "maxBytes": 32768,
+  "legado": {"esperaClienteMs":1500,"esperaArquivoMs":8000},
   "janelas": [12,36,60,120],
   "sgs": {"433":"IPCA","4390":"Selic","4391":"CDI","195":"Poupança"},
   "bolsas": {"ibov":"Ibovespa","idiv":"IDIV","sp500":"S&P 500 BRL","ifix":"IFIX"},
