@@ -24,7 +24,7 @@ O destino de build deve ser novo. A montagem lê a API legada da referência Git
 
 O build do site fixa uma única revisão Git e confere os dois scripts de navegador contra os bytes públicos de `142502f`. Mudanças nesses scripts exigem revisão dos contratos e das assinaturas em `motor/legado.ts`. A TR pode ser renovada separadamente. Execute `node scripts/testar-legado.mjs __tmp__preview` para testar o cliente Node sem rede.
 
-No Chrome sem cache, o Worker de `dist/run.js` falhou e a chamada direta a `ECONIDX.getIndices()` ficou sem resposta. A demonstração candidata em `legado.html` limita a espera e consulta `dist/indices.json` em caso de falha, identificando a origem e a data. Se a resposta estática também falhar, a tela indica indisponibilidade e permite nova tentativa. Essa recuperação é exclusiva da demonstração. Os clientes que importam o bundle anterior diretamente conservam seu comportamento.
+O Worker de `dist/run.js` consulta o arquivo estático do mesmo servidor e encerra após responder. Solicitações simultâneas compartilham o trabalho. Se a criação ou a leitura falhar, o cliente tenta o mesmo arquivo no navegador. Falha completa retorna null. A demonstração identifica a origem e a data. O código Node anterior é mantido no bundle e o cliente de controle fica em `dist/run-v1.js`. Execute `node scripts/testar-worker.mjs __tmp__preview` para conferir o JavaScript incorporado.
 
 ## Renovar e recuperar
 

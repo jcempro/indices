@@ -26,6 +26,7 @@ test('Preservar o conjunto de exportações do módulo TypeScript sem executá-l
 		'ECONIDX',
 		'clearStorage',
 		'deveAtualizar',
+		'deveriaAtualizar',
 		'loadFromStorage',
 		'saveToStorage',
 	])

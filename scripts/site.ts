@@ -44,7 +44,8 @@ const arquivoTR = execFileSync('git', [
 	revisao + ':dist/indices.json',
 ]);
 validarTR(JSON.parse(arquivoTR.toString()));
-const out=resolve(saida);mkdirSync(out);
+const out = resolve(saida);
+mkdirSync(out);
 for (const pasta of [
 	'dist',
 	'assets/js',
@@ -57,7 +58,58 @@ const gravar = (nome: string, v: string | Uint8Array) =>
 const json = (nome: string, v: unknown) =>
 	gravar('api/v1/' + nome + '.json', JSON.stringify(v));
 // PROTECAO: publicar unicamente os artefatos legados do commit selecionado.
-for (const [nome, bytes] of clientes) gravar(nome, bytes);
+for (const [nome, bytes] of clientes)
+	gravar(nome === 'dist/run.js' ? 'dist/run-v1.js' : nome, bytes);
+const worker = await build({
+	entryPoints: ['src/engine/worker.ts'],
+	bundle: true,
+	format: 'iife',
+	minify: true,
+	write: false,
+});
+const navegador = await build({
+	entryPoints: ['src/run.ts'],
+	bundle: true,
+	format: 'iife',
+	minify: true,
+	write: false,
+	external: ['fs/promises', 'path'],
+	plugins: [
+		{
+			name: 'cliente-estatico',
+			setup(b) {
+				// O navegador consulta a publicação. Apenas o cliente Node usa conectores locais.
+				b.onResolve(
+					{
+						filter:
+							/^(virtual:worker|\.\.\/config\.js|\.\/(engine\/)?utils\.js)$/,
+					},
+					({ path }) => ({ path, namespace: 'cliente' }),
+				);
+				b.onLoad(
+					{ filter: /.*/, namespace: 'cliente' },
+					({ path }) => ({
+						contents:
+							path === 'virtual:worker' ?
+								'export default ' +
+								JSON.stringify(worker.outputFiles[0].text)
+							: path.endsWith('/utils.js') ?
+								'export const isNodeEnvironment=()=>false'
+							:	'export const SOURCES={}',
+					}),
+				);
+			},
+		},
+	],
+});
+gravar(
+	'dist/run.js',
+	"if(typeof window==='undefined'){\n" +
+		clientes.get('dist/run.js')!.toString() +
+		'\n}else{\n' +
+		navegador.outputFiles[0].text +
+		'\n}',
+);
 gravar('dist/indices.json', arquivoTR);
 gravar('CNAME', legado('CNAME'));
 const demo = legado('index.html').toString();

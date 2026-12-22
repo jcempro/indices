@@ -1,10 +1,8 @@
 import { defineConfig } from 'vite';
 import { resolve } from 'path';
-import { readFileSync } from 'fs';
-import { transform } from 'esbuild';
+import { build } from 'esbuild';
 import { viteSingleFile } from 'vite-plugin-singlefile';
 import { visualizer } from 'rollup-plugin-visualizer';
-import esbuildManglePlugin from './scripts/vite-esbuild-mangle';
 
 function inlineWorkerPlugin() {
 	return {
@@ -14,21 +12,17 @@ function inlineWorkerPlugin() {
 		},
 		async load(id) {
 			if (id === 'virtual:worker') {
-				let code = readFileSync(
-					resolve(__dirname, 'src/engine/worker.ts'),
-					'utf-8',
-				);
-				const result = await transform(code, {
-					loader: 'ts',
+				const result = await build({
+					entryPoints: [resolve(__dirname, 'src/engine/worker.ts')],
+					bundle: true,
+					format: 'iife',
 					minify: true,
-					treeShaking: true,
-					mangleProps: /^.*$/,
-					minifyIdentifiers: true, // Adicionado para otimizar globais
-					sourcemap: false,
-					keepNames: false,
+					write: false,
 				});
-				const encoded = Buffer.from(result.code).toString('base64');
-				return `export default "data:text/javascript;base64,${encoded}"`;
+				return (
+					'export default ' +
+					JSON.stringify(result.outputFiles[0].text)
+				);
 			}
 		},
 	};
@@ -38,7 +32,7 @@ export default defineConfig({
 	plugins: [
 		inlineWorkerPlugin(),
 		viteSingleFile(),
-		esbuildManglePlugin(),
+
 		visualizer({ open: false }),
 	],
 	define: {

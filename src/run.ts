@@ -4,7 +4,7 @@ import {
 } from './engine/EconomicIndicesClient.js';
 import {
 	clearStorage,
-	deveriaAtualizar,
+	deveAtualizar,
 	loadFromStorage,
 	saveToStorage,
 } from './engine/storage.js';
@@ -13,7 +13,8 @@ import { isNodeEnvironment } from './engine/utils.js';
 export {
 	EconomicIndicesClient,
 	ECONIDX,
-	deveriaAtualizar,
+	deveAtualizar,
+	deveAtualizar as deveriaAtualizar,
 	loadFromStorage,
 	clearStorage,
 	saveToStorage,

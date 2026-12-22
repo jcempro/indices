@@ -4,80 +4,18 @@ import {
 	loadFromStorage,
 	saveToStorage,
 } from './storage.js';
-import {
-	EconomicIndices,
-	WorkerMessage,
-	WorkerCommand,
-} from '../types/types.js';
+import type { EconomicIndices } from '../types/types.js';
+import { consultarWorker, endereco } from './publicacao.js';
 import workerScript from './worker-string.js';
 import { isNodeEnvironment } from './utils.js';
 
 export { loadFromStorage, deveAtualizar };
 
 export class EconomicIndicesClient {
-	private worker: Worker | null = null;
 	private currentIndices: EconomicIndices | null = null;
-	private pendingResolvers: Array<
-		(value: EconomicIndices | null) => void
-	> = [];
-	private readonly isNode: boolean;
-
-	constructor() {
-		this.isNode = isNodeEnvironment();
-		this.initialize().catch(console.error);
-	}
-
-	private async initialize(): Promise<void> {
-		if (!this.isNode) {
-			await this.initWebWorker();
-		}
-	}
-
-	private async initWebWorker(): Promise<void> {
-		if (typeof Worker === 'undefined') return;
-
-		try {
-			const blob = new Blob([workerScript], {
-				type: 'application/javascript',
-			});
-			this.worker = new Worker(URL.createObjectURL(blob));
-
-			this.worker.onmessage = (
-				event: MessageEvent<WorkerMessage>,
-			) => {
-				if (event.data.type === 'indices') {
-					this.handleNewIndices(event.data.indices);
-				}
-			};
-
-			this.worker.onerror = (error) => {
-				console.error('Worker error:', error);
-				this.handleWorkerError();
-			};
-		} catch (error) {
-			console.error('Worker initialization failed:', error);
-		}
-	}
-
-	private handleNewIndices(indices: EconomicIndices | null): void {
-		this.currentIndices = indices;
-		if (indices) {
-			saveToStorage(indices).catch(console.error);
-		}
-		this.resolvePendingPromises(indices);
-	}
-
-	private handleWorkerError(): void {
-		this.resolvePendingPromises(null);
-	}
-
-	private resolvePendingPromises(
-		indices: EconomicIndices | null,
-	): void {
-		this.pendingResolvers.forEach((resolve) => resolve(indices));
-		this.pendingResolvers = [];
-	}
-
+	private readonly isNode = isNodeEnvironment();
+	private readonly url = this.isNode ? '' : endereco();
+	private pendente?: Promise<EconomicIndices | null>;
 	public async getIndices(): Promise<EconomicIndices | null> {
 		const stored = await loadFromStorage();
 
@@ -105,16 +43,21 @@ export class EconomicIndicesClient {
 	}
 
 	private async fetchIndicesBrowser(): Promise<EconomicIndices | null> {
-		if (!this.worker) {
-			return this.fetchIndicesNode(); // Fallback
+		if (!this.pendente) {
+			this.pendente = consultarWorker(this.url, workerScript)
+				.then(async (indices) => {
+					if (indices) {
+						this.currentIndices = indices;
+						await saveToStorage(indices).catch(console.error);
+					}
+					return indices;
+				})
+				.finally(() => {
+					this.pendente = undefined;
+				});
 		}
-
-		return new Promise((resolve) => {
-			this.pendingResolvers.push(resolve);
-			this.worker?.postMessage({ type: 'update' } as WorkerCommand);
-		});
+		return this.pendente;
 	}
-
 	private async fetchAll(
 		previousData: EconomicIndices | null,
 	): Promise<EconomicIndices> {
