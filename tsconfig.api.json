@@ -1,0 +1,8 @@
+{
+  "extends":"./tsconfig.json",
+  "compilerOptions":{
+    "target":"ES2023","lib":["ES2023","DOM"],"resolveJsonModule":true,
+    "allowImportingTsExtensions":true,"jsx":"react-jsx","jsxImportSource":"preact"
+  },
+  "include":["motor/**/*.ts","tests/**/*.ts","scripts/conferir.ts","scripts/renovar.ts","site/**/*.ts","site/**/*.tsx"]
+}

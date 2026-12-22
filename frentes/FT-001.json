@@ -6,7 +6,7 @@
   "prioridade": "alta",
   "status": "em andamento",
   "inicio": "2026-12-22T17:05:56-03:00",
-  "atualizacao": "2026-12-22T20:10:52.680Z",
+  "atualizacao": "2026-12-22T20:14:00.119Z",
   "conclusao": null,
   "etapas": [
     [
@@ -40,14 +40,16 @@
       "Comprovar cobertura pública e encaminhar evidências"
     ]
   ],
-  "etapa": 2,
-  "tarefa": 1,
+  "etapa": 3,
+  "tarefa": 2,
   "dependencias": "Ordem declarada. Motor independente da substituição operacional. Distribuição depende de autorização e validação integral.",
   "registro": [
     "dev bb30744. main local +3/-74. origin/main 142502f só difere da base comum em dist/indices.json. Pages legacy main /. Não integrar árvore alheia nem publicar fonte privada.",
     "Alterações prévias em src, dist, exclusões ipcaPlus.ts e dist/indices.json, AGENTS e .agents não rastreados. Memória legada de blog sem FT aplicável. Sem TODO de implementação identificado ou PR aberto. #1 modelos de 17 séries. #2 governança, renovação, Pages. I30 exige controle paralelo.",
     "MACHINE_ID=windows-local DATA_REF=202612221708 Git proprietário SYSTEM. Exceção safe.directory restrita ao processo após conferência do config e hooks. Node 24 disponível como segundo executável. Localworker auditoria em curso.",
     "Conflito de origem do atualizador legado v0.0.17 com Axiotrel v0.1.25. Preservar até resolução. Próximo passo registrar fronteiras e aceite.",
-    "RCF modularizado. HTTP 200 TR 145 B e controle 12047 B com 7 séries e 28 perfis. /indicadores.json no destino 404. ZIP oficial SHA-256 verificado. Cópia local da governança legada. Aguardando decisão de troca e efeitos remotos."
+    "RCF modularizado. HTTP 200 TR 145 B e controle 12047 B com 7 séries e 28 perfis. /indicadores.json no destino 404. ZIP oficial SHA-256 verificado. Cópia local da governança legada. Aguardando decisão de troca e efeitos remotos.",
+    "GitHub confirma cadeia JeanCarloEM → jcempro → Axiotrel no manifesto. Escopo protegido da atualização pendente. Avançar cálculo isolado sem ativar runtime remoto. FT em dev, sem push.",
+    "Motor TypeScript independente. Recalculados 28 j, 28 o, quatro s. Teste externo compatibilidade.mjs aprovou corte 2026-11 hash c4e7e5518a9ba9e69e94ca900db036da9eab032cceb9abfaee60c2bc1d149576. Quatro testes locais passaram. Controle externo apenas temporário. r/p não nulos bloqueiam promoção até validação."
   ]
 }
