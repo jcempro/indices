@@ -12,6 +12,11 @@
 	"outDir": "./dist",
 	"rootDir": "./src",
 	"scripts": {
+		"agents:update": "node scripts/governanca.mjs",
+		"publish": "npm run shared:lifecycle:publish --",
+		"shared:lifecycle:publish": "node .ia.rules/core/runtime/scripts/to-ia.js --command publish --run node .ia.rules/core/runtime/scripts/shared-lifecycle.js publish",
+		"release": "npm run shared:lifecycle:release --",
+		"shared:lifecycle:release": "node .ia.rules/core/runtime/scripts/to-ia.js --command release --run node .ia.rules/scenarios/release/scripts/release-publish-resume.js",
 		"test": "node --test tests/*.test.ts",
 		"check": "tsc -p tsconfig.api.json && npm test",
 		"build:site": "node scripts/site.ts dados/indicadores.json",

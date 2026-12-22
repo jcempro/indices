@@ -6,7 +6,7 @@
   "prioridade": "alta",
   "status": "em andamento",
   "inicio": "2026-12-22T17:05:56-03:00",
-  "atualizacao": "2026-12-22T20:23:44.325Z",
+  "atualizacao": "2026-12-22T20:27:43.873Z",
   "conclusao": null,
   "etapas": [
     [
@@ -40,7 +40,7 @@
       "Comprovar cobertura pública e encaminhar evidências"
     ]
   ],
-  "etapa": 6,
+  "etapa": 2,
   "estados": [
     [
       0,
@@ -79,6 +79,7 @@
     "Motor TypeScript independente. Recalculados 28 j, 28 o, quatro s. Teste externo compatibilidade.mjs aprovou corte 2026-11 hash c4e7e5518a9ba9e69e94ca900db036da9eab032cceb9abfaee60c2bc1d149576. Quatro testes locais passaram. Controle externo apenas temporário. r/p não nulos bloqueiam promoção até validação.",
     "TypeScript estrito validado via tsconfig.api.json. Próximo renovar pela API pública com sobreposição. Contrato CVM ZIP e campos mensais identificados, sem exportar cadastros.",
     "Sete testes e tsc passaram. Renovação real 2026-11 sem mudança, quatro SGS, IBGE e três referências CVM conferidos. Histórico anterior à sobreposição vem do controle. Modelos 17 posições, sete séries, demais indisponíveis. Python isolado lê ZIP CVM em memória. Próximo site e artefatos isolados.",
-    "Localworker recuperação 4f08983b concluída com evidências específicas após repetição de leitura na primeira análise. Contratos globais e risco de recompilação confirmados. Git conferido pelo supervisor. Site com hash verificado, 9 testes, tsc, compatibilidade v1, Chrome 320/390/768/1280, temas, links sem JS, bloqueio de adulteração e globais da demonstração passaram. Nenhum envio remoto."
+    "Localworker recuperação 4f08983b concluída com evidências específicas após repetição de leitura na primeira análise. Contratos globais e risco de recompilação confirmados. Git conferido pelo supervisor. Site com hash verificado, 9 testes, tsc, compatibilidade v1, Chrome 320/390/768/1280, temas, links sem JS, bloqueio de adulteração e globais da demonstração passaram. Nenhum envio remoto.",
+    "Ponto de retomada: conciliar autorização de substituição de AGENTS legado e efeitos remotos. Pré-verificação agents:update --check retorna 2, SHA-256 de Axiotrel v0.1.25 válido. Hooks locais ensaiados sem núcleo remoto. npm run publish/release dependem da instalação. Workflow em operacao inativo até ativação controlada. Pages legacy, conta sem admin. Sem push, release, troca ou retorno antecipado. Testes finais npm run check 10/10, YAML parse, browser e Node simulado, comparação v1 passaram. Pendem dez indicadores, estudos experimentais, histórico integral independente, r/p futuros, validação remota, falhas/reversão reais e equivalência de planos."
   ]
 }

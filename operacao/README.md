@@ -1,0 +1,9 @@
+# Ativação controlada
+
+Os dois YAML são candidatos inativos. O Pages atual serve a raiz de main. Não integrar o desenvolvimento enquanto esse modo expuser a árvore inteira.
+
+1. Conciliar o AGENTS legado com o ZIP oficial verificado e preservar a memória local. `GOVERNANCE_ZIP` aponta para o arquivo de [Axiotrel v0.1.25](https://github.com/Axiotrel/governance/releases/tag/v0.1.25). Antes da instalação, `npm run agents:update -- --check` confere apenas a versão fixada e retorna 2 por instalação pendente. O bootstrap de verificação não executa scripts baixados. Com núcleo instalado, usar o atualizador oficial. Revalidar os comandos e as extensões locais de publish e release. O veto de release é obrigatório.
+2. Reconciliar a API TR de main com dev sem absorver edições locais alheias. Validar em ambiente isolado inclusive o cliente Node. Congelar dependências num lock reproduzível antes da ativação. Provar que a montagem inclui somente a lista positiva do gerador e revisar a permissão de distribuição por fonte.
+3. Com autorização administrativa, selecionar GitHub Actions como fonte do Pages e preservar domínio e HTTPS. Confirmar permissão para propostas de alteração por Actions e exigir revisão em main. Substituir o workflow semanal pelo homônimo desta pasta e adicionar pages.yml a .github/workflows na mesma revisão validada. Sem cron paralelo.
+4. Conferir renovação manual, agendada, sem mudanças, falha parcial e total, reexecução, proposta, revisão e merge. O hook publish prepara os arquivos locais. O job separado implanta o artefato de main. Validar origem, CORS, validade e conteúdo no navegador real.
+5. Reverter por nova revisão conferida, sem apagar o histórico. Repetir o teste de compatibilidade e as provas I30. A publicação do site não autoriza retirar o produtor anterior.
