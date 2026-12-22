@@ -1,6 +1,6 @@
-import { spawnSync } from 'node:child_process';
+import { bolsas } from './bolsas.ts';
 import { readFileSync, writeFileSync } from 'node:fs';
-import { baixar, json } from './http.ts';
+import { json } from './http.ts';
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import {
 	validarEntrega,
@@ -16,41 +16,8 @@ import {
 	normalizar,
 	type Amostra,
 } from '../motor/fontes.ts';
-import { dataMes, exigir, fechado, mes } from '../motor/calculo.ts';
+import { exigir, fechado, mes } from '../motor/calculo.ts';
 
-async function bolsas(inicio: number, fim: number) {
-	const mapa: Record<string, Amostra> = {};
-	for (
-		let ano = Math.floor(inicio / 12);
-		ano <= Math.floor(fim / 12);
-		ano++
-	) {
-		const corte = dataMes(Math.min(ano * 12 + 11, fim)).replace(
-			'-',
-			'',
-		);
-		const zip = await baixar(
-			'https://dados.cvm.gov.br/dados/FI/DOC/LAMINA/DADOS/lamina_fi_' +
-				corte +
-				'.zip',
-			true,
-		);
-		const p = spawnSync(
-			process.platform === 'win32' ? 'python' : 'python3',
-			['-I', '-B', 'scripts/cvm.py', corte],
-			{ input: zip, timeout: 15000, windowsHide: true },
-		);
-		exigir(p.status === 0, 'Falha CVM ' + p.stderr);
-		const amostras: Record<string, number[]> = JSON.parse(
-			p.stdout.toString(),
-		);
-		for (const [id, valores] of Object.entries(amostras)) {
-			const a = (mapa[id] ??= new Map());
-			valores.forEach((v, m) => a.set(ano * 12 + m, v));
-		}
-	}
-	return mapa;
-}
 const [entrada, saida, piso] = process.argv.slice(2);
 const agora = Date.now(),
 	fim = fechado(agora);

@@ -21,7 +21,51 @@ def consenso(valores):
     return valor
 
 
-def extrair(blob, corte):
+def confirmar_historico(linhas, rotulos, chave, ano, controle):
+    """Verificação independente da sequência preservada. Nunca corrige um valor."""
+    from math import prod
+    confirmadas = {}
+    mensais = defaultdict(dict)
+    anuais = defaultdict(list)
+    def registro(r):
+        k = chave(r)
+        if len(rotulos[k]) == 1:
+            id_serie = next(iter(rotulos[k]))
+            if id_serie in controle:
+                return (id_serie, k)
+    for r in linhas("rentab_mes_"):
+        ref = registro(r)
+        if ref and r["PR_VARIACAO_INDICE_REFER_MES"]:
+            m = int(r["MES_RENTAB"])
+            grupo = mensais[ref]
+            grupo[m] = Decimal(r["PR_VARIACAO_INDICE_REFER_MES"]) * 100 if m not in grupo else None
+    for r in linhas("rentab_ano_"):
+        ref = registro(r)
+        if ref and r["ANO_RENTAB"] == str(ano) and r["PR_VARIACAO_INDICE_REFER_ANO"]:
+            anuais[ref].append(Decimal(r["PR_VARIACAO_INDICE_REFER_ANO"]) * 100)
+    for id_serie, serie in controle.items():
+        if len(serie) != 12 or not all(isinstance(v, int) and -10000 < v <= 10000 for v in serie):
+            raise ValueError("Controle anual inválido")
+        def extremo(margem):
+            return (prod(1 + (v + margem) / 10000 for v in serie) - 1) * 10000
+        meio = Decimal("0.5")
+        minimo, maximo = extremo(-meio) - meio, extremo(meio) + meio
+        registros = {k: v for k, v in mensais.items() if k[0] == id_serie}
+        # A mesma declaração deve sustentar toda a sequência e seu total anual.
+        inteiros = [k for k, v in registros.items() if [v.get(m) for m in range(1, 13)] == serie
+                    and len(anuais[k]) == 1 and minimo <= anuais[k][0] <= maximo]
+        if not inteiros:
+            continue
+        for m, valor in enumerate(serie, 1):
+            outros = [v[m] for v in registros.values() if v.get(m) not in (None, 0)]
+            if not outros or sum(abs(v - valor) <= 2 for v in outros)*2 <= len(outros):
+                break
+        else:
+            confirmadas[id_serie] = serie
+    return confirmadas
+
+
+def extrair(blob, corte, controle=None):
     ano, fim = int(corte[:4]), int(corte[4:])
     z = zipfile.ZipFile(io.BytesIO(blob))
     if len(z.namelist()) != len(set(z.namelist())) or sum(i.file_size for i in z.infolist()) > 64 * 1024**2:
@@ -38,6 +82,8 @@ def extrair(blob, corte):
     for r in linhas(""):
         if chave(r)[0] and r["DT_COMPTC"][:7] == f"{ano}-{fim:02}":
             rotulos[chave(r)].add(ROTULOS.get(r["INDICE_REFER"].strip().upper()))
+    if controle and ano <= 2021 and fim == 12:
+        return confirmar_historico(linhas, rotulos, chave, ano, controle)
     series = defaultdict(lambda: defaultdict(list))
     for r in linhas("rentab_mes_"):
         k = chave(r)
@@ -64,4 +110,4 @@ def extrair(blob, corte):
 
 
 if __name__ == "__main__":
-    print(json.dumps(extrair(sys.stdin.buffer.read(), sys.argv[1])))
+    print(json.dumps(extrair(sys.stdin.buffer.read(), sys.argv[1], json.loads(sys.argv[2]) if len(sys.argv) == 3 else None)))

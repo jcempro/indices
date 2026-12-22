@@ -6,7 +6,7 @@
   "prioridade": "alta",
   "status": "em andamento",
   "inicio": "2026-12-22T17:05:56-03:00",
-  "atualizacao": "2026-12-22T21:33:24.670Z",
+  "atualizacao": "2026-12-22T21:41:51.061Z",
   "conclusao": null,
   "etapas": [
     [
@@ -56,15 +56,15 @@
     ],
     [
       1,
-      1
+      0
     ],
     [
       0,
       0
     ],
     [
-      1,
-      2
+      0,
+      1
     ]
   ],
   "tarefa": 1,
@@ -85,6 +85,7 @@
     "Etapa 5/6 tarefa 2/2 revisada. Worker do bundle 142502f falha sem cache no Chrome, getIndices direto não conclui. Demo isolada recupera TR publicada datada, 503 sinalizado e nova tentativa validada. Cache e limpeza OK. Arquivos do cliente preservados, Git fixado em uma revisão por build. npm run check com 15 testes, cliente Node e comparação v1 passaram. Próximas unidades independentes: 2/6 adoção autorizada do núcleo e teste dos hooks, 4/6 homologação de fontes e histórico, 5/6 tratar Worker direto em versão compatível validada, 6/6 publicação e reversão real antes de I30. Sem novo despacho ou efeito remoto.",
     "Axiotrel instalada, emitidos dois contratos. SGS complementar com 9 séries e 17 testes. TR exclui intervalos curtos. IFIX sem fonte validada. No Windows EPERM em rename de diretório, adotado ponteiro atômico para versão concluída. Próxima tarefa corrigir o Worker direto.",
     "Corrigida consulta direta no Worker. Chrome 320, 390, 768 e 1280 com 16 séries, falha 503, repetição, cache e ausência de Worker. Cliente Node, VM e teste externo do consumidor passaram. Próximo passo integrar distribuição.",
-    "Automação unificada, commit de promoção isolado e publicação por Pages. Revisão determinística Localworker 17 testes seguida de suíte com 18. Bundle TR original retornou 400 por datas com hífen. Aplicada média mensal prevista em src em 45447ad e 1,93% conferido em 22/12. Histórico preservado. Próximo confirmar branch de páginas, HTTPS e reversão."
+    "Automação unificada, commit de promoção isolado e publicação por Pages. Revisão determinística Localworker 17 testes seguida de suíte com 18. Bundle TR original retornou 400 por datas com hífen. Aplicada média mensal prevista em src em 45447ad e 1,93% conferido em 22/12. Histórico preservado. Próximo confirmar branch de páginas, HTTPS e reversão.",
+    "Pages 2769f9b e renovação verificados. 39 rotas e 30 JSONs CORS, hash v1 e compatibilidade externa, auditoria 1683 observações, reversão simulada e reexecução sem mudança passaram. Evidências remetidas à origem com autorização para validação paralela. Pendente IFIX e aceite do consumidor. Nenhuma retirada."
   ]
 }
