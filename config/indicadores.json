@@ -8,7 +8,7 @@
   "bolsas": {"ibov":"Ibovespa","idiv":"IDIV","sp500":"S&P 500 BRL","ifix":"IFIX"},
   "adicionais": {"tr":"TR","inpc":"INPC","igpm":"IGP-M","igpdi":"IGP-DI","fipe":"IPC-Fipe","ipca15":"IPCA-15","inccm":"INCC-M","ibc":"IBC-Br","pnad":"Desemprego PNAD"},
   "escala": 10000,
-  "excecoesEscala":{"195":1000000},
+  "excecoesEscala":{"195":1000000,"tr":1000000,"ibc":100000},
   "composicao":{"participacao":0.45,"passoPb":25},
   "treino":{"versao":"log-ar1-v1","minCortes":12,"maxCortes":36,"limiteMad":3.5,"normal":0.6745},
   "provedores":{"sgs":"https://api.bcb.gov.br/dados/serie/bcdata.sgs.","ibge":"https://servicodados.ibge.gov.br/api/v3/agregados/1737/periodos/all/variaveis/2266?localidades=N1%5Ball%5D","cvm":"https://dados.cvm.gov.br/dataset/fi-doc-lamina"}

@@ -4,5 +4,5 @@
     "target":"ES2023","lib":["ES2023","DOM"],"resolveJsonModule":true,
     "allowImportingTsExtensions":true,"jsx":"react-jsx","jsxImportSource":"preact"
   },
-  "include":["motor/**/*.ts","tests/**/*.ts","scripts/conferir.ts","scripts/renovar.ts","scripts/site.ts","site/**/*.ts","site/**/*.tsx"]
+  "include":["motor/**/*.ts","tests/**/*.ts","scripts/conferir.ts","scripts/renovar.ts","scripts/site.ts","scripts/complementos.ts","site/**/*.ts","site/**/*.tsx"]
 }

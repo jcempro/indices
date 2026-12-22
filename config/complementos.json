@@ -1,0 +1,11 @@
+{
+ "inpc":{"sgs":188,"origem":"IBGE · INPC","tabela":"1736/44"},
+ "igpm":{"sgs":189,"origem":"FGV · IGP-M","ipea":"IGP12_IGPMG12"},
+ "igpdi":{"sgs":190,"origem":"FGV · IGP-DI","ipea":"IGP12_IGPDIG12"},
+ "fipe":{"sgs":193,"origem":"FIPE · IPC São Paulo","ipea":"FIPE12_FIPE0001"},
+ "inccm":{"sgs":7456,"origem":"FGV · INCC-M","ipea":"IGP12_INCCMG12"},
+ "ipca15":{"sgs":7478,"origem":"IBGE · IPCA-15","tabela":"3065/355"},
+ "ibc":{"sgs":24363,"origem":"BCB · IBC-Br sem ajuste sazonal"},
+ "pnad":{"sgs":24369,"origem":"IBGE · PNAD Contínua, trimestre móvel","tabela":"6381/4099"},
+ "tr":{"sgs":226,"origem":"BCB · TR do dia 1º ao dia 1º"}
+}

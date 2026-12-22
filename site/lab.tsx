@@ -30,17 +30,31 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 	const [id, selecionar] = useState('433'),
 		[n, periodo] = useState(12);
 	const x = dados[id],
-		valores = x.a.slice(-n).map((v) => v / escala(id));
+		nivel = id === 'pnad',
+		brutos = x.a
+			.slice(id === 'ibc' ? -n - 1 : -n)
+			.map((v) => v / escala(id));
+	const valores =
+		id === 'ibc' ?
+			brutos.slice(1).map((v, i) => v / brutos[i] - 1)
+		:	brutos;
 	const [mensal, anual, media, mediana] = resumo(valores);
 	let produto = 1;
-	const curva = [0, ...valores.map((v) => (produto *= 1 + v) - 1)];
+	const curva =
+		nivel ? valores : (
+			[0, ...valores.map((v) => (produto *= 1 + v) - 1)]
+		);
 	const min = Math.min(...curva),
 		max = Math.max(...curva);
 	const y = (v: number) => 174 - (164 * (v - min)) / (max - min || 1);
 	const linha = curva
-		.map((v, i) => (i * 1000) / n + ',' + y(v))
+		.map((v, i) => (i * 1000) / (curva.length - 1) + ',' + y(v))
 		.join(' ');
-	const nomes: Record<string, string> = { ...cfg.sgs, ...cfg.bolsas };
+	const nomes: Record<string, string> = {
+		...cfg.sgs,
+		...cfg.bolsas,
+		...cfg.adicionais,
+	};
 	return (
 		<article>
 			<div class="controles">
@@ -72,13 +86,22 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 				</div>
 			</div>
 			<div aria-live="polite" class="numeros">
-				{[
-					['Acumulado', produto - 1],
-					['Equiv. mensal', mensal],
-					['Equiv. anual', anual],
-					['Média mensal', media],
-					['Mediana', mediana],
-				].map(([k, v]) => (
+				{(nivel ?
+					[
+						['Última', valores.at(-1)],
+						['Média', media],
+						['Mediana', mediana],
+						['Mínima', min],
+						['Máxima', max],
+					]
+				:	[
+						['Acumulado', produto - 1],
+						['Equiv. mensal', mensal],
+						['Equiv. anual', anual],
+						['Média mensal', media],
+						['Mediana', mediana],
+					]
+				).map(([k, v]) => (
 					<div>
 						<small>{k}</small>
 						<b>{pct(Number(v))}</b>
@@ -89,7 +112,7 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 				class="grafico"
 				role="img"
 				aria-label={
-					'Evolução acumulada de ' +
+					(nivel ? 'Taxa observada de ' : 'Evolução acumulada de ') +
 					nomes[id] +
 					' em ' +
 					n +
@@ -132,24 +155,38 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 			</svg>
 			<div class="eixo">
 				<span>{dataMes(mes(x.m) - n + 1)}</span>
-				<span>Variação acumulada</span>
+				<span>{nivel ? 'Taxa observada' : 'Variação acumulada'}</span>
 				<span>{x.m}</span>
 			</div>
 		</article>
 	);
 }
 const painel = document.getElementById('lab')!;
-fetch('indicadores.json')
-	.then(async (r) => {
-		if (!r.ok) throw Error();
-		const { h, ...base } = await r.json();
-		const bytes = new TextEncoder().encode(JSON.stringify(base));
-		const soma = Array.from(
-			new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
-			(n) => n.toString(16).padStart(2, '0'),
-		).join('');
-		if (h !== soma || h !== document.body.dataset.hash) throw Error();
-		render(<Laboratorio dados={{ ...base.d, ...base.b }} />, painel);
+async function obter(url: string, controle: string | undefined) {
+	const r = await fetch(url);
+	if (!r.ok) throw Error();
+	const { h, ...base } = await r.json();
+	const bytes = new TextEncoder().encode(JSON.stringify(base));
+	const soma = Array.from(
+		new Uint8Array(await crypto.subtle.digest('SHA-256', bytes)),
+		(n) => n.toString(16).padStart(2, '0'),
+	).join('');
+	if (h !== soma || h !== controle) throw Error();
+	return base;
+}
+obter('indicadores.json', document.body.dataset.hash)
+	.then(async (base) => {
+		const dados = { ...base.d, ...base.b };
+		render(<Laboratorio dados={dados} />, painel);
+		const extra = await obter(
+			'api/v1/complementos.json',
+			document.body.dataset.extra,
+		).catch(() => null);
+		if (extra)
+			render(
+				<Laboratorio dados={{ ...dados, ...extra.series }} />,
+				painel,
+			);
 	})
 	.catch(() => {
 		painel.textContent =

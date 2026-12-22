@@ -6,6 +6,10 @@ JSONs UTF-8 compactos mensal e anual, ordenados em 120 meses e 10 blocos consecu
 
 Compor inflação (IPCA, INPC, IGP-M, IGP-DI, IPC-Fipe, IPCA-15 e INCC-M), TR, Selic, CDI, poupança e retornos Ibovespa, S&P 500 BRL, IFIX e IDIV por produto de fatores menos um. Equivalente mensal pela raiz do produto. Desemprego PNAD usa média dos níveis observados. IBC-Br usa razão de níveis comparáveis nos extremos. Só habilitar cada série com método e direitos confirmados. I8, tábua atuarial, permanece estudo de longevidade do consumidor, fora do domínio econômico. Nenhum dado pessoal do plano é entrada.
 
+### Séries complementares
+
+`api/v1/complementos.json` contém v=1, series por id com m/t/a e h sobre os dois campos anteriores. A [tabela de fontes](../config/complementos.json) identifica os códigos SGS. Publicar exclusivamente o mês fechado, com até dois meses de defasagem. Vale o calendário datas do indicador quando presente. Respeitar o intervalo de cada matriz. IBC-Br sem ajuste sazonal usa níveis em escala 100000 e 121 pontos para obter 120 variações. PNAD usa o trimestre móvel terminado no mês. A TR mensal exige os dois extremos no primeiro dia, escala 1000000. Manter a TR anterior separada. As demais escalas constam do catálogo. Rejeitar lacunas e revisões automáticas mesmo quando a fonte atualizar a base. Reconciliar a revisão separadamente.
+
 ## I18–22 · composição e aprendizagem
 
 Compor inflação e adicional anual parametrizado sobre os mesmos meses. A adaptação v1 conserva o parâmetro do consumidor de 45% da Selic anual equivalente truncado para múltiplos de 25 pontos-base e combina os fatores mensais. Retornar pontos-base e taxa mensal. A escolha comercial, proxies, cenários, estresses e compensação anual dos choques pertencem ao simulador.

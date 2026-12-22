@@ -3,16 +3,16 @@ import {
 	readFileSync,
 	writeFileSync,
 	existsSync,
-	renameSync,
-	mkdtempSync,
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
-import { build, transform } from 'esbuild';
+import { build, transform, stop } from 'esbuild';
 import { join, resolve } from 'node:path';
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import { validarEntrega, todas } from '../motor/pacote.ts';
 import { escala, exigir } from '../motor/calculo.ts';
-import { modelos, nomes, metodo } from '../motor/modelos.ts';
+import { modelos, nomes, metodo, agregar } from '../motor/modelos.ts';
+import fontes from '../config/complementos.json' with { type: 'json' };
+import { validarExtras } from '../motor/complementos.ts';
 import { validarClientes } from '../motor/legado.ts';
 import { validarTR } from '../site/consulta-legada.ts';
 
@@ -23,18 +23,28 @@ exigir(
 );
 exigir(['HEAD', 'origin/main'].includes(ref), 'Referência inválida');
 const { pacote, auditoria } = validarEntrega(readFileSync(arquivo));
-const dados = todas(pacote);
+const complementos = JSON.parse(
+	readFileSync('dados/complementos.json', 'utf8'),
+);
+const extras = validarExtras(complementos);
+const dados = { ...extras, ...todas(pacote) };
 const revisao = execFileSync(
 	'git',
 	['rev-parse', '--verify', ref + '^{commit}'],
 	{ encoding: 'utf8' },
 ).trim();
 const legado = (arquivo: string) =>
-	execFileSync('git', ['show', revisao + ':' + arquivo]);
+	execFileSync('git', [
+		'show',
+		'142502fd7e149278f40cdc38a79e3215b3d85b7a:' + arquivo,
+	]);
 const clientes = validarClientes(legado);
-const arquivoTR = legado('dist/indices.json');
+const arquivoTR = execFileSync('git', [
+	'show',
+	revisao + ':dist/indices.json',
+]);
 validarTR(JSON.parse(arquivoTR.toString()));
-const out = mkdtempSync(resolve('__tmp__site-'));
+const out=resolve(saida);mkdirSync(out);
 for (const pasta of [
 	'dist',
 	'assets/js',
@@ -61,6 +71,7 @@ gravar(
 	),
 );
 gravar('indicadores.json', JSON.stringify(pacote));
+json('complementos', complementos);
 const corte = dados['433'].m;
 const catalogo = Object.entries(nomes).map(([id, nome]) => ({
 	id,
@@ -71,7 +82,14 @@ const catalogo = Object.entries(nomes).map(([id, nome]) => ({
 	origem:
 		Object.hasOwn(cfg.bolsas, id) ? 'CVM · ODbL'
 		: Object.hasOwn(cfg.sgs, id) ? 'BCB · SGS'
-		: null,
+		: (fontes[id as keyof typeof fontes]?.origem ?? null),
+	...(Object.hasOwn(fontes, id) ?
+		{ sgs: fontes[id as keyof typeof fontes].sgs }
+	:	{}),
+	...(id === 'ibc' ?
+		{ unidade: 'nível na série, variação nas matrizes' }
+	:	{}),
+	aprendizado: Object.hasOwn(auditoria, id),
 }));
 json('constantes', {
 	versao: 1,
@@ -80,7 +98,9 @@ json('constantes', {
 	provedores: cfg.provedores,
 	catalogo,
 });
-for (const [chave, modelo] of Object.entries(modelos(pacote, corte)))
+for (const [chave, modelo] of Object.entries(
+	modelos(pacote, corte, extras),
+))
 	json(chave, modelo);
 const pct = (n: number) =>
 	n.toLocaleString('pt-BR', {
@@ -92,24 +112,37 @@ const linhas = catalogo
 	.filter((c) => c.disponivel)
 	.map(({ id, nome, origem, escala }) => {
 		const { m, t, a } = dados[id],
-			meta = { versao: 1, id, origem, m, t, controle: pacote.h };
+			meta = {
+				versao: 1,
+				id,
+				origem,
+				m,
+				t,
+				controle: extras[id] ? complementos.h : pacote.h,
+			};
 		json('series/' + id, { ...meta, escala, a });
-		json('aprendizado/' + id, {
-			...meta,
-			metodo: cfg.treino,
-			vence: t + cfg.validadeMs,
-			medidas: [
-				'MAE',
-				'excessos',
-				'excesso médio',
-				'viés',
-				'mínimo',
-				'máximo',
-			],
-			janelas: auditoria[id],
-		});
-		const s =
-			Object.hasOwn(pacote.d, id) ? pacote.d[id] : pacote.b![id];
+		if (auditoria[id])
+			json('aprendizado/' + id, {
+				...meta,
+				metodo: cfg.treino,
+				vence: t + cfg.validadeMs,
+				medidas: [
+					'MAE',
+					'excessos',
+					'excesso médio',
+					'viés',
+					'mínimo',
+					'máximo',
+				],
+				janelas: auditoria[id],
+			});
+		const valores = a
+			.slice(id === 'ibc' ? -13 : -12)
+			.map((v) => v / escala);
+		const ultimo =
+			id === 'ibc' ?
+				valores.at(-1)! / valores.at(-2)! - 1
+			:	valores.at(-1)!;
 		return (
 			'<tr><td><a href="api/v1/series/' +
 			id +
@@ -118,19 +151,30 @@ const linhas = catalogo
 			'</a></td><td>' +
 			m +
 			'</td><td>' +
-			pct(a.at(-1)! / escala) +
+			pct(ultimo) +
 			'</td><td>' +
-			pct(s.j[12][4]!) +
-			'</td><td><a href="api/v1/aprendizado/' +
-			id +
-			'.json" aria-label="Perfil de ' +
-			nome +
-			'">JSON</a></td></tr>'
+			pct(agregar(id, valores)) +
+			'</td><td>' +
+			(auditoria[id] ?
+				'<a href="api/v1/aprendizado/' +
+				id +
+				'.json" aria-label="Perfil de ' +
+				nome +
+				'">JSON</a>'
+			:	'—') +
+			'</td></tr>'
 		);
 	})
 	.join('');
 const html = readFileSync('site/index.html', 'utf8')
-	.replace('<body>', '<body data-hash="' + pacote.h + '">')
+	.replace(
+		'<body>',
+		'<body data-hash="' +
+			pacote.h +
+			'" data-extra="' +
+			complementos.h +
+			'">',
+	)
 	.replace('{{linhas}}', linhas)
 	.replace('{{corte}}', corte)
 	.replace(
@@ -163,5 +207,5 @@ await build({
 	target: 'es2022',
 	outdir: out,
 });
-renameSync(out, saida);
+await stop();
 console.log('Artefatos validados', saida, pacote.h);

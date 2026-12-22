@@ -6,7 +6,7 @@
   "prioridade": "alta",
   "status": "em andamento",
   "inicio": "2026-12-22T17:05:56-03:00",
-  "atualizacao": "2026-12-22T20:34:09.609Z",
+  "atualizacao": "2026-12-22T21:25:41.214Z",
   "conclusao": null,
   "etapas": [
     [
@@ -40,15 +40,15 @@
       "Comprovar cobertura pública e encaminhar evidências"
     ]
   ],
-  "etapa": 2,
+  "etapa": 5,
   "estados": [
     [
       0,
       0
     ],
     [
-      1,
-      2
+      0,
+      0
     ],
     [
       0,
@@ -60,7 +60,7 @@
     ],
     [
       0,
-      0
+      1
     ],
     [
       1,
@@ -82,6 +82,7 @@
     "Localworker recuperação 4f08983b concluída com evidências específicas após repetição de leitura na primeira análise. Contratos globais e risco de recompilação confirmados. Git conferido pelo supervisor. Site com hash verificado, 9 testes, tsc, compatibilidade v1, Chrome 320/390/768/1280, temas, links sem JS, bloqueio de adulteração e globais da demonstração passaram. Nenhum envio remoto.",
     "Ponto de retomada: conciliar autorização de substituição de AGENTS legado e efeitos remotos. Pré-verificação agents:update --check retorna 2, SHA-256 de Axiotrel v0.1.25 válido. Hooks locais ensaiados sem núcleo remoto. npm run publish/release dependem da instalação. Workflow em operacao inativo até ativação controlada. Pages legacy, conta sem admin. Sem push, release, troca ou retorno antecipado. Testes finais npm run check 10/10, YAML parse, browser e Node simulado, comparação v1 passaram. Pendem dez indicadores, estudos experimentais, histórico integral independente, r/p futuros, validação remota, falhas/reversão reais e equivalência de planos.",
     "Revisão Q8S 7/10 registrada na revisão 1 do job 4f08983b. Git indisponível para o worker por proprietário SYSTEM, confirmado à parte em dev a69f36d com alterações anteriores. Lacuna de cobertura no build: verificar clientes legados antes de materializar o site, sem recompilar a árvore local com apenas CDI habilitado.",
-    "Etapa 5/6 tarefa 2/2 revisada. Worker do bundle 142502f falha sem cache no Chrome, getIndices direto não conclui. Demo isolada recupera TR publicada datada, 503 sinalizado e nova tentativa validada. Cache e limpeza OK. Arquivos do cliente preservados, Git fixado em uma revisão por build. npm run check com 15 testes, cliente Node e comparação v1 passaram. Próximas unidades independentes: 2/6 adoção autorizada do núcleo e teste dos hooks, 4/6 homologação de fontes e histórico, 5/6 tratar Worker direto em versão compatível validada, 6/6 publicação e reversão real antes de I30. Sem novo despacho ou efeito remoto."
+    "Etapa 5/6 tarefa 2/2 revisada. Worker do bundle 142502f falha sem cache no Chrome, getIndices direto não conclui. Demo isolada recupera TR publicada datada, 503 sinalizado e nova tentativa validada. Cache e limpeza OK. Arquivos do cliente preservados, Git fixado em uma revisão por build. npm run check com 15 testes, cliente Node e comparação v1 passaram. Próximas unidades independentes: 2/6 adoção autorizada do núcleo e teste dos hooks, 4/6 homologação de fontes e histórico, 5/6 tratar Worker direto em versão compatível validada, 6/6 publicação e reversão real antes de I30. Sem novo despacho ou efeito remoto.",
+    "Axiotrel instalada, emitidos dois contratos. SGS complementar com 9 séries e 17 testes. TR exclui intervalos curtos. IFIX sem fonte validada. No Windows EPERM em rename de diretório, adotado ponteiro atômico para versão concluída. Próxima tarefa corrigir o Worker direto."
   ]
 }

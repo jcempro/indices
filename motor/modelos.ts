@@ -8,7 +8,7 @@ import {
 	media,
 	mes,
 } from './calculo.ts';
-import { todas, type Base } from './pacote.ts';
+import { todas, type Base, type Serie } from './pacote.ts';
 
 export const nomes: Record<string, string> = {
 	...cfg.sgs,
@@ -34,9 +34,13 @@ export function agregar(id: string, x: number[]) {
 	}
 	return fator(x) - 1;
 }
-export function modelos(base: Base, corte: string) {
+export function modelos(
+	base: Base,
+	corte: string,
+	extras: Record<string, Serie> = {},
+) {
 	const fim = mes(corte);
-	const series = todas(base);
+	const series: Record<string, Serie> = { ...extras, ...todas(base) };
 	function arquivo(anual: boolean) {
 		const n = anual ? 10 : 120,
 			passo = anual ? 12 : 1;
@@ -48,7 +52,8 @@ export function modelos(base: Base, corte: string) {
 				const x = series[id],
 					esc = escala(id),
 					inicio = id === 'ibc' ? 121 : 120;
-				const deslocamento = x ? mes(x.m) - fim : -1;
+				const atraso = x ? Math.max(0, fim - mes(x.m)) : 0;
+				const deslocamento = x ? mes(x.m) - fim + atraso : -1;
 				if (
 					!x ||
 					deslocamento < 0 ||
@@ -88,6 +93,14 @@ export function modelos(base: Base, corte: string) {
 					id,
 					{
 						estado: 'disponível',
+						nome: nomes[id],
+						unidade: 'fração',
+						...(atraso ?
+							{
+								inicio: dataMes(fim - atraso - 119),
+								datas: datas.map((d) => dataMes(mes(d) - atraso)),
+							}
+						:	{}),
 						escala: escalaSaida,
 						metodo: metodo(id),
 						serie,
