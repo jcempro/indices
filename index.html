@@ -1,64 +1,25 @@
 <!doctype html>
-<html lang="pt-BR">
-	<head>
-		<meta charset="UTF-8" />
-		<meta
-			name="viewport"
-			content="width=device-width, initial-scale=1.0"
-		/>
-		<title>Teste Índices Econômicos</title>
-		<script>
-			(function () {
-				/* garante um script sempre atual */
-				const s = document.createElement('script');
-				s.src = `assets/js/main.js?t=${Date.now()}`;
-				s.type = 'text/javascript';
-				document.head.appendChild(s);
-			})();
-		</script>
-		<style>
-			/* Seus estilos permanecem os mesmos */
-			body {
-				font-family: Arial, sans-serif;
-				max-width: 800px;
-				margin: 0 auto;
-				padding: 20px;
-			}
-			.indice {
-				margin-bottom: 15px;
-				padding: 10px;
-				background: #f5f5f5;
-				border-radius: 4px;
-			}
-			button {
-				padding: 8px 16px;
-				margin-right: 10px;
-				cursor: pointer;
-			}
-			.loading {
-				color: #666;
-				font-style: italic;
-			}
-			.value {
-				font-weight: bold;
-				color: #0066cc;
-			}
-			.error {
-				color: #cc0000;
-			}
-		</style>
-	</head>
-	<body>
-		<h1>Teste Índices Econômicos</h1>
-
-		<div>
-			<button id="refresh">Atualizar Índices</button>
-			<button id="checkStorage">Verificar Storage</button>
-			<button id="clearStorage">Limpar Storage</button>
-		</div>
-
-		<div id="indices">
-			<p class="loading">Carregando índices...</p>
-		</div>
-	</body>
-</html>
+<html lang="pt-BR" id="topo"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índices · Séries econômicas brasileiras</title>
+<meta name="description" content="Compare as variações mensais de índices econômicos, calcule taxas equivalentes e baixe séries abertas em JSON.">
+<link rel="stylesheet" href="estilo.css"><script defer src="lab.js"></script></head>
+<body data-hash="c4e7e5518a9ba9e69e94ca900db036da9eab032cceb9abfaee60c2bc1d149576" data-extra="0402d0bb89c8d9fd430adbb49224ee1a99f4384981928748368b0d5beb9f9ace"><header><a class="marca" href="#topo"><svg aria-hidden="true" width="32" height="30" viewBox="0 0 32 30"><path stroke="currentColor" stroke-width="6" d="M4 28V16M15 28V3M26 28V10"/></svg>índices</a>
+<nav><a href="#series">Séries</a><a href="#api">API</a><a href="https://github.com/jcempro/indices/tree/dev">GitHub ↗</a><button id="tema" hidden aria-label="Alternar tema">☼</button></nav></header>
+<main><p class="selo">BRASIL &nbsp; / &nbsp; SÉRIES MENSAIS &nbsp; / &nbsp; 2026-11</p>
+<h1>Indicadores econômicos</h1>
+<p class="intro">Explore a evolução de preços, juros e bolsas. Compare o último mês com a tendência de cada período.</p>
+<div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div>
+<section id="series"><h2>Séries históricas</h2><p>Variação do mês em percentual e retorno acumulado em 12 meses. Para a PNAD, consulte a taxa observada e a média de 12 meses. Para o IBC-Br, compare a variação do nível sem ajuste sazonal. Cada nome abre as observações da série.</p>
+<table><thead><tr><th>Indicador</th><th>Mês</th><th>No mês</th><th>12 meses</th><th>Modelo</th></tr></thead><tbody><tr><td><a href="api/v1/series/195.json">Poupança</a></td><td>2026-11</td><td>0,62%</td><td>8,25%</td><td><a href="api/v1/aprendizado/195.json" aria-label="Perfil de Poupança">JSON</a></td></tr><tr><td><a href="api/v1/series/433.json">IPCA</a></td><td>2026-11</td><td>0,36%</td><td>4,82%</td><td><a href="api/v1/aprendizado/433.json" aria-label="Perfil de IPCA">JSON</a></td></tr><tr><td><a href="api/v1/series/4390.json">Selic</a></td><td>2026-11</td><td>0,97%</td><td>14,14%</td><td><a href="api/v1/aprendizado/4390.json" aria-label="Perfil de Selic">JSON</a></td></tr><tr><td><a href="api/v1/series/4391.json">CDI</a></td><td>2026-11</td><td>0,97%</td><td>14,14%</td><td><a href="api/v1/aprendizado/4391.json" aria-label="Perfil de CDI">JSON</a></td></tr><tr><td><a href="api/v1/series/ibov.json">Ibovespa</a></td><td>2026-11</td><td>6,21%</td><td>12,12%</td><td><a href="api/v1/aprendizado/ibov.json" aria-label="Perfil de Ibovespa">JSON</a></td></tr><tr><td><a href="api/v1/series/idiv.json">IDIV</a></td><td>2026-11</td><td>7,28%</td><td>11,05%</td><td><a href="api/v1/aprendizado/idiv.json" aria-label="Perfil de IDIV">JSON</a></td></tr><tr><td><a href="api/v1/series/sp500.json">S&P 500 BRL</a></td><td>2026-11</td><td>-1,08%</td><td>12,02%</td><td><a href="api/v1/aprendizado/sp500.json" aria-label="Perfil de S&P 500 BRL">JSON</a></td></tr><tr><td><a href="api/v1/series/tr.json">TR</a></td><td>2026-11</td><td>0,12%</td><td>1,96%</td><td>—</td></tr><tr><td><a href="api/v1/series/inpc.json">INPC</a></td><td>2026-11</td><td>0,41%</td><td>4,89%</td><td>—</td></tr><tr><td><a href="api/v1/series/igpm.json">IGP-M</a></td><td>2026-11</td><td>1,24%</td><td>6,26%</td><td>—</td></tr><tr><td><a href="api/v1/series/igpdi.json">IGP-DI</a></td><td>2026-11</td><td>1,70%</td><td>6,78%</td><td>—</td></tr><tr><td><a href="api/v1/series/fipe.json">IPC-Fipe</a></td><td>2026-11</td><td>0,50%</td><td>3,90%</td><td>—</td></tr><tr><td><a href="api/v1/series/ipca15.json">IPCA-15</a></td><td>2026-11</td><td>0,22%</td><td>4,64%</td><td>—</td></tr><tr><td><a href="api/v1/series/inccm.json">INCC-M</a></td><td>2026-11</td><td>0,30%</td><td>6,77%</td><td>—</td></tr><tr><td><a href="api/v1/series/ibc.json">IBC-Br</a></td><td>2026-10</td><td>-0,20%</td><td>-0,70%</td><td>—</td></tr><tr><td><a href="api/v1/series/pnad.json">Desemprego PNAD</a></td><td>2026-10</td><td>5,10%</td><td>5,44%</td><td>—</td></tr></tbody></table>
+<p class="nota">IFIX sem série mensal homologada neste conjunto. A <a href="dist/indices.json">TR da API anterior</a> compõe médias dos aniversários de 12 meses, incluindo o mês em curso. Na matriz, a TR usa apenas períodos fechados de primeiro a primeiro.</p></section>
+<section id="api"><h2>API em JSON</h2><p>Leia por HTTPS, sem chave. No IBC-Br, o resultado da divisão é o nível da série. Nos demais casos, divida cada observação inteira pela escala da série para obter uma fração. Um valor de 36 na escala 10.000 equivale a 0,36%.</p>
+<div class="links"><a href="indicadores.json">Consolidado v1 ↓</a><a href="api/v1/constantes.json">Catálogo ↓</a><a href="api/v1/complementos.json">Complementares ↓</a><a href="api/v1/mensal.json">120 meses ↓</a><a href="api/v1/anual.json">10 anos ↓</a></div>
+<pre><code>const url = new URL('/api/v1/series/433.json', location.origin)
+const resposta = await fetch(url)
+if (!resposta.ok) throw Error('Série indisponível')
+const { a, escala, m } = await resposta.json()
+console.log(m, a.at(-1) / escala)</code></pre>
+<details><summary>Formatos, validade e estatísticas</summary><p>Em <code>series/{id}.json</code>, a é a sequência mensal em ordem cronológica até m. t registra a coleta em milissegundos Unix. Descarte coletas futuras ou com 30 dias ou mais. Consulte o catálogo para escalas e proveniência. As datas de cada indicador prevalecem sobre o calendário geral quando a publicação da fonte tem atraso. Cada bloco anual termina na data indicada e agrega 12 meses completos. As estatísticas usam frações, com variância em fração ao quadrado.</p><p>Em <code>aprendizado/{id}.json</code>, os perfis contêm desvio, desvio absoluto mediano, persistência e sinal inicial. Os erros em 1 e 12 meses comparam o ajuste à referência geométrica em cortes sucessivos. Sinal zero indica ausência de ajuste condicional. Estimativas não garantem resultados.</p></details>
+<details><summary>Fontes e limites de uso</summary><p><a href="https://dadosabertos.bcb.gov.br/">BCB · SGS</a> para preços, juros e poupança no aniversário do dia 1º. IPCA conferido com o <a href="https://sidra.ibge.gov.br/tabela/1737">IBGE</a>. Retornos de índices em reais declarados nas <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas da CVM</a>, sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. O S&amp;P 500 BRL já incorpora câmbio. O tratamento de proventos nessa variante não é discriminado. Nenhum dividendo extra é somado.</p></details></section></main>
+<footer><a href="legado.html">Demonstração anterior ↗</a><a href="#topo">Voltar ao topo ↑</a></footer></body></html>

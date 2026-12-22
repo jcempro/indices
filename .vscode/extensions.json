@@ -1,9 +1,0 @@
-{
-	"recommendations": [
-		"dbaeumer.vscode-eslint",
-		"esbenp.prettier-vscode",
-		"gruntfuggly.todo-tree",
-		"esbenp.prettier-vscode",
-		"antfu.vite"
-	]
-}

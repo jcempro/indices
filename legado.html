@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="pt-BR">
+	<head>
+		<meta charset="UTF-8" />
+		<meta
+			name="viewport"
+			content="width=device-width, initial-scale=1.0"
+		/>
+		<title>Teste Índices Econômicos</title>
+		<script defer src="dist/run.js"></script><script defer src="demo.js"></script>
+		<style>
+			/* Seus estilos permanecem os mesmos */
+			body {
+				font-family: Arial, sans-serif;
+				max-width: 800px;
+				margin: 0 auto;
+				padding: 20px;
+			}
+			.indice {
+				margin-bottom: 15px;
+				padding: 10px;
+				background: #f5f5f5;
+				border-radius: 4px;
+			}
+			button {
+				padding: 8px 16px;
+				margin-right: 10px;
+				cursor: pointer;
+			}
+			.loading {
+				color: #666;
+				font-style: italic;
+			}
+			.value {
+				font-weight: bold;
+				color: #0066cc;
+			}
+			.error {
+				color: #cc0000;
+			}
+		</style>
+	</head>
+	<body>
+		<h1>Teste Índices Econômicos</h1>
+
+		<div>
+			<button id="refresh">Atualizar Índices</button>
+			<button id="checkStorage">Verificar Storage</button>
+			<button id="clearStorage">Limpar Storage</button>
+		</div>
+
+		<div id="indices">
+			<p class="loading">Carregando índices...</p>
+		</div>
+	</body>
+</html>
