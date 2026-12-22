@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="pt-BR" id="topo"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Índices · Séries econômicas brasileiras</title>
+<meta name="description" content="Compare as variações mensais de índices econômicos, calcule taxas equivalentes e baixe séries abertas em JSON.">
+<link rel="stylesheet" href="estilo.css"><script defer src="lab.js"></script></head>
+<body><header><a class="marca" href="#topo"><svg aria-hidden="true" width="32" height="30" viewBox="0 0 32 30"><path stroke="currentColor" stroke-width="6" d="M4 28V16M15 28V3M26 28V10"/></svg>índices</a>
+<nav><a href="#series">Séries</a><a href="#api">API</a><a href="https://github.com/jcempro/indices">GitHub ↗</a><button id="tema" hidden aria-label="Alternar tema">☼</button></nav></header>
+<main><p class="selo">BRASIL &nbsp; / &nbsp; SÉRIES MENSAIS &nbsp; / &nbsp; {{corte}}</p>
+<h1>Indicadores econômicos</h1>
+<p class="intro">Explore a evolução de preços, juros e bolsas. Compare o último mês com a tendência de cada período.</p>
+<div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div>
+<section id="series"><h2>Séries históricas</h2><p>Variação do mês em percentual e retorno acumulado em 12 meses. Cada nome abre as observações da série.</p>
+<table><thead><tr><th>Indicador</th><th>Mês</th><th>Variação</th><th>12 meses</th><th>Modelo</th></tr></thead><tbody>{{linhas}}</tbody></table>
+<p class="nota">{{faltantes}} sem série mensal homologada neste conjunto. A <a href="dist/indices.json">TR da API anterior</a> mantém sua própria metodologia.</p></section>
+<section id="api"><h2>API em JSON</h2><p>Leia por HTTPS, sem chave. Divida cada observação inteira pela escala da série para obter uma fração. Um valor de 36 na escala 10.000 equivale a 0,36%.</p>
+<div class="links"><a href="indicadores.json">Consolidado v1 ↓</a><a href="api/v1/constantes.json">Catálogo ↓</a><a href="api/v1/mensal.json">120 meses ↓</a><a href="api/v1/anual.json">10 anos ↓</a></div>
+<pre><code>const url = new URL('/api/v1/series/433.json', location.origin)
+const resposta = await fetch(url)
+if (!resposta.ok) throw Error('Série indisponível')
+const { a, escala, m } = await resposta.json()
+console.log(m, a.at(-1) / escala)</code></pre>
+<details><summary>Formatos, validade e estatísticas</summary><p>Em <code>series/{id}.json</code>, a é a sequência mensal em ordem cronológica até m. t registra a coleta em milissegundos Unix. Descarte coletas futuras ou com 30 dias ou mais. Consulte o catálogo para escalas e proveniência. Cada bloco anual termina na data indicada e agrega 12 meses completos. As estatísticas usam frações, com variância em fração ao quadrado.</p><p>Em <code>aprendizado/{id}.json</code>, os perfis contêm desvio, desvio absoluto mediano, persistência e sinal inicial. Os erros em 1 e 12 meses comparam o ajuste à referência geométrica em cortes sucessivos. Sinal zero indica ausência de ajuste condicional. Estimativas não garantem resultados.</p></details>
+<details><summary>Fontes e limites de uso</summary><p><a href="https://dadosabertos.bcb.gov.br/">BCB · SGS</a> para preços, juros e poupança no aniversário do dia 1º. IPCA conferido com o <a href="https://sidra.ibge.gov.br/tabela/1737">IBGE</a>. Retornos de índices em reais declarados nas <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas da CVM</a>, sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. O S&amp;P 500 BRL já incorpora câmbio. O tratamento de proventos nessa variante não é discriminado. Nenhum dividendo extra é somado.</p></details></section></main>
+<footer><a href="legado.html">Demonstração anterior ↗</a><a href="#topo">Voltar ao topo ↑</a></footer></body></html>

@@ -3,7 +3,7 @@ import {readFileSync,writeFileSync} from 'node:fs'
 import {createHash} from 'node:crypto'
 import {setTimeout as esperar} from 'node:timers/promises'
 import cfg from '../config/indicadores.json' with {type:'json'}
-import {conferir,gerar,preservar,todas,type Base} from '../motor/pacote.ts'
+import {validarEntrega,gerar,preservar,todas,type Base} from '../motor/pacote.ts'
 import {cruzar,dataBCB,estender,normalizar,type Amostra} from '../motor/fontes.ts'
 import {dataMes,exigir,fechado,mes} from '../motor/calculo.ts'
 
@@ -55,7 +55,7 @@ async function bolsas(inicio:number,fim:number){
 }
 const [entrada,saida,piso]=process.argv.slice(2)
 const agora=Date.now(),fim=fechado(agora)
-const anterior=conferir(readFileSync(entrada),agora,false).pacote
+const anterior=validarEntrega(readFileSync(entrada),false).pacote
 const base:Base=structuredClone(anterior)
 const ids=Object.keys(base.b??{})
 const cvm=ids.length?bolsas(Math.min(...ids.map(id=>mes(base.b![id].m)-1)),fim):null
@@ -85,8 +85,8 @@ await Promise.all(Object.entries(todas(base)).map(async([id,x])=>{
 exigir(ok>0,'Falha total')
 const {pacote}=gerar(base,agora)
 preservar(anterior,pacote)
-if(piso) preservar(conferir(readFileSync(piso),agora,false).pacote,pacote)
+if(piso) preservar(validarEntrega(readFileSync(piso),false).pacote,pacote)
 const bytes=JSON.stringify(pacote)
-conferir(Buffer.from(bytes),agora)
+validarEntrega(Buffer.from(bytes))
 if(anterior.h===pacote.h) console.log('Sem mudanças')
 else writeFileSync(saida,bytes,{flag:'wx'})

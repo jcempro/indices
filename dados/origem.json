@@ -1,0 +1,16 @@
+{
+  "controle":"https://livra.me/indicadores.json",
+  "consultado":"2026-12-22",
+  "h":"c4e7e5518a9ba9e69e94ca900db036da9eab032cceb9abfaee60c2bc1d149576",
+  "fontes":["BCB SGS 195, 433, 4390 e 4391","IBGE 1737/2266","CVM · Lâminas de fundos · https://dados.cvm.gov.br/dataset/fi-doc-lamina · ODbL https://opendatacommons.org/licenses/odbl/1-0/"],
+  "competencia":"2026-11",
+  "historico":{
+    "195":[174,"d25bcd955079e3e27d2e5523dc99d8499978ff908ad17e87074b702eca457c1b"],
+    "433":[383,"8d9550b4116006775e66f72cda2f452ae6156bbfdc4d7dc1b8bce5f42e4f3b92"],
+    "4390":[383,"fe2d4139cff702898674d4d476995e271a6eca1dba32ae32abb35634b64a1b03"],
+    "4391":[383,"1721db798181a422a350490c5ea5e3c142ca22ce4d4e9a018c9600749b72b872"],
+    "ibov":[120,"66c483961e98ec2c2900a630e5ef6099e15ad574a3c8ee17a6b9897ebad5c996"],
+    "idiv":[120,"fe13131bd393951b5669194619c7bf5f8a7ba8d0151c513c764984125d70dada"],
+    "sp500":[120,"2b751a496f05ab740dc530128c13646935dcae7b64d78c13b79e48f694eb8e0f"]
+  }
+}

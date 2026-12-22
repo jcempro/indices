@@ -1,4 +1,5 @@
 import cfg from '../config/indicadores.json' with {type:'json'}
+import origem from '../dados/origem.json' with {type:'json'}
 import {compor, escala, exigir, fechado, mes, resumo} from './calculo.ts'
 import {treinar} from './aprender.ts'
 import {isDeepStrictEqual} from 'node:util'
@@ -9,6 +10,16 @@ export type Base={d:Record<string,Serie>,b?:Record<string,Serie>,r:unknown,p:unk
 const codigos=Object.keys(cfg.sgs)
 export const todas=(base:Base)=>({...base.d,...base.b})
 export const hash=(obj:unknown)=>createHash('sha256').update(JSON.stringify(obj)).digest('hex')
+export function validarPiso(base:Base){
+  const series=todas(base)
+  for(const [id,[quantidade,digest]] of Object.entries(origem.historico)){
+    const x=series[id]
+    exigir(x,'Ausência de série histórica '+id)
+    const delta=mes(x.m)-mes(origem.competencia)
+    const fim=x.a.length-delta
+    exigir(delta>=0&&fim>=Number(quantidade)&&hash(x.a.slice(fim-Number(quantidade),fim))===digest,'Piso histórico violado '+id)
+  }
+}
 export function validar(id:string,x:Serie,agora:number,exigirVigencia=true){
   const sgs=codigos.includes(id)
   exigir(sgs||Object.hasOwn(cfg.bolsas,id),'Código desconhecido')
@@ -70,5 +81,10 @@ export function conferir(bytes:Uint8Array,agora=Date.now(),vigente=true){
   const resultado=gerar(base,agora,vigente)
   const {h:_,...novo}=resultado.pacote
   exigir(isDeepStrictEqual(base,novo),'Dados derivados divergentes')
+  return resultado
+}
+export function validarEntrega(bytes:Uint8Array,vigente=true){
+  const resultado=conferir(bytes,Date.now(),vigente)
+  validarPiso(resultado.pacote)
   return resultado
 }
