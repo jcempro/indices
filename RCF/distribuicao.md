@@ -1,5 +1,9 @@
 # Distribuição e aceite
 
+O publish monta atomicamente o site e a API e conserva a última saída até validar a sucessora. Renovação em branch temporária. O Pages já configurado para a raiz de main recebe somente a entrega verificada, com revisão de origem vinculada. No modo de publicação por branch, o workflow de Pages do GitHub executa a implantação após integração verificada. Nenhuma geração de release ou transferência de segredo entre repositórios.
+
+O Worker original deve responder inclusive na primeira consulta sem cache, preservar o contrato assíncrono em Node e navegador, resolver erro e prazo excedido e tolerar indisponibilidade de Worker. A cópia de controle permanece identificada. Mudança de mecanismo exige teste de consulta direta, sem depender da demonstração.
+
 Node 24+, TypeScript, HTML, SCSS e TSX. Configuração compartilhada em JSON. Integração de outra linguagem exige contrato explícito e teste. Site estático acessível, exemplos, laboratório no navegador com dados locais, fontes, limites, atribuição, links do repositório e disponibilidade por série. Preservar acesso sem JavaScript a dados e documentação. Isolar artefatos finais de código privado, dependências de desenvolvimento, diagnósticos, testes e automação.
 
 Preservar /dist/indices.json, indices.tr.current inclusive zero, updated interno e externo, /dist/run.js, /assets/js/main.js, ECONIDX, EconomicIndicesClient, getIndices, clearIndices e operações de armazenamento nos ambientes correspondentes. Manter a demonstração anterior. API nova é aditiva.

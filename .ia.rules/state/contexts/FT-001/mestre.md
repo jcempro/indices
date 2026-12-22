@@ -1,0 +1,7 @@
+# FT-001 · FT-002
+
+Origem pública em ../../requests/FT-001. Fronteira I30 em RCF/dados.md. Unificar #1, #2 e migração. Ordem e pendências em frentes/FT-001.json, preservado a partir de b87ee09. Estado canônico em .ia.rules/continue.ia. Registros do blog anterior arquivados separadamente. Nenhuma decisão recusada identificada. A autorização de 22/12 cobre Axiotrel, Worker e publicação sem release.
+
+1. Dados. Coletar e identificar níveis e retornos em janelas comuns. Validar sobreposição, licenças, ausências e estatísticas.
+2. Clientes. Preservar contrato v1, TR e cache. Testar erro, leitura fria e equivalência.
+3. Produto. Usar publish para materializar a lista positiva. Conferir domínio, conteúdo, integração e reversão antes da passagem de responsabilidade.

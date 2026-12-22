@@ -9,6 +9,7 @@ node_modules
 stats.html
 
 __tmp__*
+agents-governance-backups/
 
 # BEGIN agents-governance managed
 # Permite versionar somente paths gerenciados recebidos por update:agents.
@@ -247,3 +248,8 @@ __tmp__*
 /.ia.rules/agents-update.lock.json
 /agents-governance-backups/
 # END agents-governance managed
+!/.ia.rules/continue.ia
+!/.ia.rules/hooks/
+!/.ia.rules/hooks/**
+!/.ia.rules/state/
+!/.ia.rules/state/**

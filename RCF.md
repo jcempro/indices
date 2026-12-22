@@ -9,3 +9,5 @@ Consolidar fontes públicas gratuitas, validar histórico, calcular estatística
 - [Distribuição](RCF/distribuicao.md) rege site, compatibilidade, renovação e aceite.
 
 Preservar toda garantia anterior inclusive a cada atualização subsequente. Alteração de método, revisão conflitante, redução de janela, retirada de série, mudança de unidade ou de cliente exigem conciliação explícita e versão coexistente antes de qualquer transição. Uma falha não redefine a base mínima aceita.
+
+Manter o diretório RCF/ para preservar os vínculos dos contratos já versionados. A [FT-002](.ia.rules/continue.ia) vincula os requisitos públicos [#1](.ia.rules/state/requests/FT-001/request.md) e [#2](.ia.rules/state/requests/FT-001/adendo-01.md) à FT-001. Toda renovação valida conjuntamente o pacote v1, as duas matrizes, os clientes anteriores e a publicação. Nenhuma fonte ou estudo depende da retirada do produtor anterior.

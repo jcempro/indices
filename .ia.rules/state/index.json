@@ -1,0 +1,9 @@
+{
+  "schema": "agents-state-index/v1",
+  "durable": "memory.md",
+  "corrections": "fix.md",
+  "completed": "FT.implementados.md",
+  "active": "../continue.ia",
+  "todo": "../../TODO.ia.md",
+  "governanceHash": "fee7d1b10d8b41d80ba60ca6ea15830eb252ac1962b4160038daefa074145ee2"
+}

@@ -1,5 +1,9 @@
 # Dados e fronteiras
 
+## Catálogo complementar da issue 1
+
+Manter as sete séries do corte v1 sem ampliar d. Integrar as demais nos modelos, catálogo e arquivos por série. INPC e IPCA-15 usam IBGE nacional, tabelas 1736/44 e 3065/355. Desemprego PNAD 6381/4099 representa a taxa observada no trimestre móvel encerrado no mês. IBC-Br 24363 usa nível mensal sem ajuste sazonal e razão de extremos. TR SGS 226 usa o período iniciado no dia primeiro. FGV IGP-M, IGP-DI e INCC-M e IPC-Fipe usam variações mensais identificadas, confrontadas com Ipeadata. Manter dados defasados datados, sem extrapolar o mês nem truncar a janela alheia. Informar corte comum e data por série. Para IFIX, exigir série identificada e licença compatível. Não usar como substituto índice de outro ativo.
+
 ## I1–7 e I12–17 · obtenção
 
 Adaptador versionado declara HTTPS, provedor, parâmetros, calendário, unidade, moeda, limites, licença e revisão. Hoje a coleta de origem é do produtor. Leituras concorrentes equivalentes compartilham resultado por origem, consulta, série, janela, frequência, unidade e versão. Rejeitar redirecionamento, resposta excessiva, código ou tipo inválido, prazo excedido, competência aberta em São Paulo, ordem inválida, duplicata, lacuna ou perda de precisão. Até duas retentativas transitórias espaçadas respeitando Retry-After. Conservar a evidência datada e tentar alternativa somente sob mesma metodologia homologada.
