@@ -1,6 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 10–14 publicados em c8d81af, fonte 99de653. Procedência e cálculo demonstrados, CPA verificada, 16 séries individuais e três comparativos. 36 testes locais, 50 respostas idênticas e 39 JSONs com CORS. Ver operacao/evidencias.md. IFIX (#1) e I30 no consumidor continuam pendentes. Preservar controle e edições preexistentes.
+Adendos 15–16 em .ia.rules/state/requests/FT-001. Unificar aprendizado em Machinelearning na série. Remover rota de perfis, preservar dados, leitores tradicionais e controle. Atualizar testes, documentação e implantação. Publicação autorizada. IFIX e I30 pendentes.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-Contratos dos adendos 02–14 implementados e verificados. RCF/distribuicao.md rege procedência, CPA e comparativos. v1 preservada. Aguardar aceite. IFIX sem histórico redistribuível verificado.
+Adendos 15–16 em RCF/dados.md e RCF/estudos.md antes da implementação. Substituir a entrega separada, preservar o contrato do histórico.
