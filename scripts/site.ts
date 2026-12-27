@@ -15,6 +15,7 @@ import { validarExtras } from '../motor/complementos.ts';
 import { validarClientes } from '../motor/legado.ts';
 import { validarTR } from '../site/consulta-legada.ts';
 import { desempenho } from '../site/desempenho.ts';
+import { origem } from '../site/origem.ts';
 
 const [arquivo, saida, ref = 'origin/main'] = process.argv.slice(2);
 exigir(
@@ -122,6 +123,7 @@ gravar('dist/indices.json', arquivoTR);
 gravar('dist/indices-v1.json', legado('dist/indices.json'));
 gravar('.nojekyll', '');
 gravar('CNAME', legado('CNAME'));
+gravar('anbima-cpa.svg', readFileSync('site/anbima-cpa.svg'));
 const demo = legado('index.html').toString();
 const carregador = /<script>[^<]*assets\/js\/main\.js[^<]*<\/script>/;
 exigir(carregador.test(demo), 'Revisar carregador legado');
@@ -190,6 +192,7 @@ const html = readFileSync('site/index.html', 'utf8')
 			'">',
 	)
 	.replace('{{linhas}}', linhas)
+	.replace('{{origem}}', origem(pacote, selecoes))
 	.replace('{{desempenho}}', desempenho({ catalogo, selecoes }))
 	.replace('{{corte}}', corte)
 	.replace(

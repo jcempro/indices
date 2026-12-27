@@ -13,12 +13,36 @@ import {
 	soma,
 } from '../motor/calculo.ts';
 import { desempenho } from '../site/desempenho.ts';
+import { origem } from '../site/origem.ts';
 
 const conjunto = catalogar(
 	validarEntrega(readFileSync('dados/indicadores.json'), false),
 	JSON.parse(readFileSync('dados/complementos.json', 'utf8')),
 );
 const { dados, catalogo, selecoes, arquivos } = conjunto;
+
+test('A projeção não interfere na observação nem na média verificável do IPCA', () => {
+	const { pacote } = validarEntrega(
+		readFileSync('dados/indicadores.json'),
+		false,
+	);
+	const perfil = structuredClone(selecoes);
+	const antes = origem(pacote, perfil).split(
+		'<div><h3>Estimativa experimental',
+	);
+	assert.equal(antes.length, 2);
+	perfil['433'].estimativas.find((e) => e.prazo === 1)!.valor += 0.01;
+	const depois = origem(pacote, perfil).split(
+		'<div><h3>Estimativa experimental',
+	);
+	assert.equal(antes[0], depois[0]);
+	assert.notEqual(antes[1], depois[1]);
+	pacote.d['433'].j[12][2] = 1;
+	assert.throws(
+		() => origem(pacote, perfil),
+		/Média do IPCA incompatível/,
+	);
+});
 
 test('Cada recomendação aponta para a melhor opção apta e confere com o JSON servido', () => {
 	for (const { id, perfil } of catalogo) {

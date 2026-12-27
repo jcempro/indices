@@ -125,6 +125,76 @@ th {
 .demo {
 	margin: 2rem 0 0.8rem;
 }
+#origem {
+	margin-top: 2.5rem;
+}
+.origens {
+	display: grid;
+	grid-template-columns: repeat(3, minmax(0, 1fr));
+	gap: clamp(1rem, 3vw, 2.5rem);
+	margin: 1.3rem 0;
+}
+.origens > div {
+	display: flex;
+	flex-direction: column;
+	border-top: 2px solid var(--hi);
+	padding-top: .9rem;
+}
+.origens > div:last-child {
+	border-color: #f5a36d;
+}
+.claro .origens > div:last-child {
+	border-color: #b64f18;
+}
+.origens h3, .certificacao h3 {
+	font-size: 1.1rem;
+	margin: 0 0 .45rem;
+}
+.origens strong {
+	font-size: 2rem;
+	font-weight: 550;
+	font-variant-numeric: tabular-nums;
+	letter-spacing: -.04em;
+	line-height: 1.25;
+}
+.origens p {
+	margin: .65rem 0;
+}
+.origens a {
+	margin-top: auto;
+	align-self: flex-start;
+}
+.certificacao {
+	display: flex;
+	align-items: center;
+	gap: clamp(1rem, 3vw, 2rem);
+}
+.certificacao a {
+	display: inline-block;
+	background: var(--hi);
+	color: var(--action);
+	padding: .7rem 1rem;
+	border-radius: 8px;
+	font-weight: 650;
+	text-decoration: none;
+}
+.certificacao a:hover {
+	text-decoration: underline;
+}
+.certificacao span {
+	white-space: nowrap;
+}
+.certificacao p:last-child {
+	margin: .8rem 0 0;
+	font-size: .9rem;
+}
+#conferir { scroll-margin-top: 1rem; }
+@media (max-width: 780px) {
+	header, nav { flex-wrap: wrap; gap: .8rem; }
+	.origens { grid-template-columns: 1fr; }
+	.origens p { margin: .35rem 0; }
+	.certificacao { align-items: flex-start; flex-direction: column; }
+}
 strong {
 	color: var(--ink);
 }

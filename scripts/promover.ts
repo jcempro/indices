@@ -15,6 +15,7 @@ import { validarExtras } from '../motor/complementos.ts';
 import { modelos } from '../motor/modelos.ts';
 import { validarTR } from '../site/consulta-legada.ts';
 import { desempenho } from '../site/desempenho.ts';
+import { origem } from '../site/origem.ts';
 
 const [modo, confirmado] = process.argv.slice(2);
 assert(['ensaiar', 'preparar', 'promover'].includes(modo));
@@ -85,6 +86,7 @@ const arquivos = [
 	'lab.js',
 	'demo.js',
 	'estilo.css',
+	'anbima-cpa.svg',
 	'indicadores.json',
 	'dist/run.js',
 	'dist/run-v1.js',
@@ -118,6 +120,19 @@ assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
 const html = ler('index.html').toString();
 assert(html.includes(pacote.h) && html.includes(complementos.h));
 assert(!html.includes('{{'));
+assert(
+	html.includes(origem(pacote, selecoes)),
+	'Exemplo do IPCA divergente',
+);
+assert.deepEqual(
+	ler('anbima-cpa.svg'),
+	executar(['show', fonte + ':site/anbima-cpa.svg']),
+);
+assert(html.includes('src="anbima-cpa.svg"'));
+assert.match(
+	html,
+	/href="https:\/\/anbimaedu\.com\.br\/consulta-certificado\?idCertificado=[a-f0-9-]{36}" target="_blank" rel="noopener noreferrer"/,
+);
 assert(
 	html.includes(desempenho({ catalogo, selecoes })),
 	'Relatório de aprendizado divergente',
