@@ -1,6 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendo 22 publicado em 7fbf6d9. Adendos 23–24 em .ia.rules/state/requests/FT-001. Estudo acadêmico, comparação temporal com a produção, proposta e referências recolhidas. Sem mudar previsões. IFIX, I30 e edições locais preservados.
+Sobre publicado em 7fbf6d9. Adendos 23–25 em .ia.rules/state/requests/FT-001. Experimento reproduzido. Documentar indicadores dos artigos, prioridades, testes e referências recolhidas. Preservar API, IFIX, I30 e edições locais.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-Adendo 22 confirmado. Adendos 23–24 exigem experimento reprodutível e distinção entre referências experimentais e produção em RCF/estudos.md.
+RCF/estudos.md rege a comparação e a separação de produção. Adendo 25 pede recomendação de séries no estudo, sem inclusão no catálogo.
