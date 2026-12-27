@@ -4,7 +4,9 @@ import csv
 from decimal import Decimal
 import io
 import json
+import re
 import sys
+import unicodedata
 import zipfile
 from pathlib import Path
 
@@ -68,7 +70,23 @@ def confirmar_historico(linhas, rotulos, chave, ano, controle):
     return confirmadas
 
 
-def extrair(blob, corte, controle=None):
+def pesquisar_ifix(linhas):
+    """Só triagem. Um nome parecido nunca autoriza importar a rentabilidade."""
+    registros = candidatos = exatos = 0
+    for linha in linhas:
+        registros += 1
+        bruto = linha["INDICE_REFER"].strip().upper()
+        nome = re.sub("[^A-Z0-9]", "", unicodedata.normalize("NFKD", bruto))
+        if ROTULOS.get(bruto) == "ifix":
+            exatos += 1
+        elif re.search(r"IFIX|FII|FUNDOS?(?:DEINVESTIMENTOS?)?IMOB", nome):
+            candidatos += 1
+    if not registros:
+        raise ValueError("Lâmina sem registros")
+    return dict(registros=registros, exatos=exatos, candidatos=candidatos)
+
+
+def extrair(blob, corte, controle=None, pesquisar=False):
     ano, fim = int(corte[:4]), int(corte[4:])
     z = zipfile.ZipFile(io.BytesIO(blob))
     if len(z.namelist()) != len(set(z.namelist())) or sum(i.file_size for i in z.infolist()) > CVM["bytesExtraidos"]:
@@ -77,6 +95,9 @@ def extrair(blob, corte, controle=None):
     def linhas(parte):
         with z.open(f"lamina_fi_{parte}{corte}.csv") as arq:
             yield from csv.DictReader(io.TextIOWrapper(arq, encoding="latin1"), delimiter=";")
+
+    if pesquisar:
+        return pesquisar_ifix(linhas(""))
 
     def chave(r):
         return (r.get("CNPJ_FUNDO_CLASSE") or r.get("CNPJ_FUNDO"), r.get("ID_SUBCLASSE"), r["DT_COMPTC"])
@@ -113,4 +134,7 @@ def extrair(blob, corte, controle=None):
 
 
 if __name__ == "__main__":
-    print(json.dumps(extrair(sys.stdin.buffer.read(), sys.argv[1], json.loads(sys.argv[2]) if len(sys.argv) == 3 else None)))
+    modo = sys.argv[2] if len(sys.argv) == 3 else None
+    pesquisa = modo == "--ifix"
+    controle = json.loads(modo) if modo and not pesquisa else None
+    print(json.dumps(extrair(sys.stdin.buffer.read(), sys.argv[1], controle, pesquisa)))

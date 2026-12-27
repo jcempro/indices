@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalogar } from '../motor/catalogo.ts';
 import { treinar } from '../motor/aprender.ts';
-import { validarEntrega } from '../motor/pacote.ts';
+import { gerar, preservar, validarEntrega } from '../motor/pacote.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { modelos } from '../motor/modelos.ts';
 import { escala } from '../motor/calculo.ts';
@@ -89,6 +89,82 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 				}
 			}
 		} else assert.equal(c.perfil, null);
+	}
+});
+
+test('IFIX sintético em memória completa as matrizes e treina sem alterar as demais séries', () => {
+	const { m, t } = pacote.d[433];
+	const a = Array.from(
+		{ length: 120 },
+		(_, i) => ((i * 37) % 701) - 350,
+	);
+	const base = { ...pacote, b: { ...pacote.b, ifix: { m, t, a } } };
+	const novo = validarEntrega(
+		Buffer.from(
+			JSON.stringify(gerar(base, Date.now(), false).pacote),
+		),
+		false,
+	);
+	preservar(pacote, novo.pacote);
+	assert.throws(() => preservar(novo.pacote, pacote), /ifix/);
+	const simulado = catalogar(novo, { ...extras, v: 1 });
+	assert.equal(
+		simulado.catalogo.filter((c) => c.aprendizado).length,
+		17,
+	);
+	for (const [id, x] of Object.entries(dados)) {
+		assert.deepEqual(simulado.dados[id], x);
+	}
+	const perfil = simulado.arquivos.get(
+		'api/v1/aprendizado/ifix.json',
+	) as {
+		controle: string;
+		janelas: (typeof entrega.auditoria)[string];
+	};
+	assert.equal(perfil.controle, novo.pacote.h);
+	assert.deepEqual(
+		Object.keys(perfil.janelas).map(Number),
+		[12, 36, 60, 120],
+	);
+	const taxas = a.map((v) => v / 10000);
+	for (const n of cfg.janelas) {
+		const j = perfil.janelas[n];
+		assert.deepEqual(j, treinar(taxas, n));
+		assert.deepEqual(j.perfil, novo.pacote.o.ifix[n]);
+		assert.deepEqual(
+			j.erros.map((e) => e.prazo),
+			[1, 12],
+		);
+	}
+	const { mensal, anual } = modelos(novo.pacote, m, series);
+	assert.deepEqual(mensal.indicadores.ifix.serie, a);
+	const anos = Array.from({ length: 10 }, (_, i) => {
+		const fator = taxas
+			.slice(12 * i, 12 * (i + 1))
+			.reduce((f, x) => f * (1 + x), 1);
+		return Math.round((fator - 1) * 1e12);
+	});
+	assert.deepEqual(anual.indicadores.ifix.serie, anos);
+	for (const matriz of [mensal, anual]) {
+		const n = matriz.datas.length;
+		for (const { id } of simulado.catalogo)
+			assert.equal(matriz.indicadores[id].serie?.length, n);
+		for (const k of [n / 2, n]) {
+			const resumo = matriz.indicadores.ifix.estatisticas![k];
+			assert.equal(resumo.length, 6);
+			assert(resumo.every(Number.isFinite));
+		}
+	}
+	const parcial = {
+		...base,
+		b: { ...base.b, ifix: { m, t, a: a.slice(1) } },
+	};
+	for (const matriz of Object.values(modelos(parcial, m, series))) {
+		assert.deepEqual(matriz.indicadores.ifix, {
+			estado: 'insuficiente',
+			serie: null,
+			estatisticas: null,
+		});
 	}
 });
 
