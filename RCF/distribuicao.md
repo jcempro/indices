@@ -2,6 +2,8 @@
 
 Pelo [adendo 10](../.ia.rules/state/requests/FT-001/adendo-10.md), o site DEVE separar na entrada e no guia, por rota e campo, observações das fontes, cálculos reproduzíveis sem inferência e estimativas sujeitas a erro. Aplicar [as regras de procedência](dados.md) inclusive ao consolidado misto. Explicitar precisão, conferência e limites. Exibir selo CPA pessoal, autoria, ressalva de endosso e consulta direta no ANBIMA Edu em nova aba identificada, inclusive sem JavaScript no site.
 
+Conforme o [adendo 11](../.ia.rules/state/requests/FT-001/adendo-11.md), demonstrar com a mesma série publicada a média aritmética verificável pelas entradas e pela fórmula. Reproduzir uma projeção não comprova a realização futura, mesmo quando se extrapola uma média.
+
 Site, README de desenvolvimento e apresentação de main DEVEM priorizar a API, acesso direto e atualização semanal. Cada linha oferece observações e fonte identificada. Oferecer Aprendizado apenas com perfil real. Ausência de série exige motivo e documentação pertinente. Manter navegação, tema, gráfico, controles nativos rotulados e foco visível, inclusive com teclado e largura de 320 pixels CSS. Sem script ou sob falha manter tabela, documentação e downloads. Só exibir indicadores de estado com evidência vigente.
 
 Centralizar parâmetros de aquisição compartilhados em config, inclusive limites, endereços e rótulos lidos pelo extrator Python isolado. Preservar a base mais recente de main em builds assistidos e automáticos. Conferir a entrega pública por conteúdo e origem após implantação.
