@@ -1,5 +1,7 @@
 # Distribuição e aceite
 
+O primeiro parágrafo DEVE apresentar finalidade e entrega em JSON, identificar a API como redistribuidora do histórico de fontes oficiais e reconhecidas, distinguir cálculos verificáveis de estimativas próprias falíveis e atribuir a autoridade pelos dados às fontes de origem ([adendo 13](../.ia.rules/state/requests/FT-001/adendo-13.md)).
+
 Pelo [adendo 10](../.ia.rules/state/requests/FT-001/adendo-10.md), o site DEVE separar na entrada e no guia, por rota e campo, observações das fontes, cálculos reproduzíveis sem inferência e estimativas sujeitas a erro. Aplicar [as regras de procedência](dados.md) inclusive ao consolidado misto. Explicitar precisão, conferência e limites. Exibir selo CPA pessoal, autoria, ressalva de endosso e consulta direta no ANBIMA Edu em nova aba identificada, inclusive sem JavaScript no site.
 
 Conforme o [adendo 11](../.ia.rules/state/requests/FT-001/adendo-11.md), demonstrar com a mesma série publicada a média aritmética verificável pelas entradas e pela fórmula. Reproduzir uma projeção não comprova a realização futura, mesmo quando se extrapola uma média.
