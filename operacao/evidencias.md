@@ -54,3 +54,15 @@ Os [testes da seleção](../tests/selecao.test.ts) recalculam as 24 decisões co
 Chrome 159 com 320, 390, 768, 800 e 1280 pixels CSS, nos dois temas ao longo do ensaio. Conferidos zoom de fonte de 125% em 320, abertura por teclado, ausência de transbordamento horizontal, tabela sem JavaScript e os dois exemplos de consumo. A leitura do IPCA retornou 0,36% em novembro de 2026. O exemplo da poupança retornou uma estimativa experimental de 8,19% em 12 meses.
 
 A [validação da fonte cdce03f](https://github.com/jcempro/indices/actions/runs/52140762528) e a [implantação de 102f3e5](https://github.com/jcempro/indices/actions/runs/52140926843) passaram. A conferência em produção incluiu a raiz e index.html, 49 respostas idênticas à montagem isolada e 39 JSONs com CORS. Os dois exemplos e o teste de navegação também passaram no domínio público.
+
+## Procedência, comparativos e certificação · adendos 10 a 14
+
+A [fonte 99de653](https://github.com/jcempro/indices/actions/runs/52151967582) preserva a API publicada em 102f3e5. Conferência da árvore de c8d81af contra a anterior sem diferenças em api, indicadores.json, dist ou assets. Em RCF/distribuicao.md, de 4.724 a 6.642 bytes (aproximadamente 480 tokens adicionais a quatro bytes por token), só foram inseridas as obrigações de apresentação e aceite, na mesma leitura. Métodos e dados permanecem nas folhas existentes.
+
+No IPCA de novembro de 2026, 0,36% observado. A soma das 12 taxas foi 4,72%, com média mensal de 0,3933% após arredondamento. A estimativa do mês seguinte foi 0,3928%. A alteração isolada da previsão preservou observação e média. Uma média divergente interrompeu a geração no teste. A validação local passou em 36 testes, incluindo dois preexistentes fora da suíte versionada. Clientes legado e Worker conferidos na montagem isolada.
+
+Os testes compararam os pontos de 14 curvas em janelas de 12, 36, 60 e 120 meses com a soma de log-retornos convertida de volta, tolerância absoluta de 1e-10. Verificaram defasagem, interseção insuficiente e série ausente. No navegador, conferidas as 16 opções individuais, a PNAD, as três categorias, períodos, destaque e leitura por teclado. PNAD e IBC-Br continuam individuais porque medem grandezas distintas.
+
+O [selo CPA](https://www.livra.me/assets/anbima-cpa-Btwk11eP.svg) usado pelo Livra.me foi conferido como SVG estático e servido localmente. A [consulta pessoal no ANBIMA Edu](https://anbimaedu.com.br/consulta-certificado?idCertificado=44283596-9957-41ea-9b09-07396d7808c3) indicou situação ativa em 27/12/2026. A validade permanece na fonte.
+
+A [implantação de c8d81af](https://github.com/jcempro/indices/actions/runs/52152192688) passou. Em produção, 50 respostas HTTPS idênticas à montagem e 39 JSONs com CORS. Exemplos do guia executados. Conferidos tema claro e escuro, 320, 390, 768, 800 e 1280 pixels CSS, fonte a 125% em 320, leitura estática sem JavaScript e abertura da consulta em nova aba sem acesso à aba de origem.

@@ -1,3 +1,3 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 10–13 implementados em 6b197f5 e 1d6a7c9. Detalhar a procedência das métricas históricas conforme adendo 14 em .ia.rules/state/requests/FT-001 antes da publicação conjunta autorizada. IFIX, I30 e edições prévias preservados.
+Adendos 10–14 publicados em c8d81af, fonte 99de653. Procedência e cálculo demonstrados, CPA verificada, 16 séries individuais e três comparativos. 36 testes locais, 50 respostas idênticas e 39 JSONs com CORS. Ver operacao/evidencias.md. IFIX (#1) e I30 no consumidor continuam pendentes. Preservar controle e edições preexistentes.
