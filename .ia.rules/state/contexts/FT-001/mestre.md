@@ -5,3 +5,5 @@ Origem pública em ../../requests/FT-001. Fronteira I30 em RCF/dados.md. Unifica
 1. Dados. Coletar e identificar níveis e retornos em janelas comuns. Validar sobreposição, licenças, ausências e estatísticas.
 2. Clientes. Preservar contrato v1, TR e cache. Testar erro, leitura fria e equivalência.
 3. Produto. Usar publish para materializar a lista positiva. Conferir domínio, conteúdo, integração e reversão antes da passagem de responsabilidade.
+
+Adendos 08–09, usuário, 27/12/2026. Issue #1 atualizada. FT-002 define a comparação em RCF/estudos.md. FT-001 mede o seletor em origens sucessivas, publica os resultados por série e explica a integração. Verificar equivalência de v1, ausência de antecipação, legibilidade móvel e conteúdo público. Publicação autorizada.
