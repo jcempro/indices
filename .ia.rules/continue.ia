@@ -1,6 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 08–09 atendidos. #1 atualizada no comentário 8108266644. Pages 102f3e5, fonte cdce03f. Seleção por indicador, avaliação histórica de 24 decisões, 16 perfis, guia e exemplos publicados. Melhora de MAE em 10 séries a 1 mês e 8 a 12 meses. 49 respostas idênticas e 39 JSONs CORS. IFIX e validação I30 no consumidor pendentes. Preservar controle e edições preexistentes. Ver operacao/evidencias.md.
+Adendo 10 em .ia.rules/state/requests/FT-001. Distinguir observação, cálculo e estimativa por rota e campo. Integrar validação CPA conforme Livra.me e publicar com teste de integridade, navegação e domínio. Preservar adendos 08–09, controle e edições locais. IFIX e I30 pendentes.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-Contratos dos adendos 02–09 aplicados e verificados. Seleção aditiva em RCF/estudos.md, v1 preservada. Aguardar aceite. IFIX sem histórico redistribuível verificado.
+Adendo 10 em RCF/distribuicao.md antes da implementação. Preservar contratos anteriores e v1. IFIX sem histórico redistribuível verificado.
