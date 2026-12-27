@@ -8,4 +8,4 @@ Conservar IDs, fonte e aceite por FT. Conciliar demandas novas, iniciadas e pend
 
 ⏳ FT-001 · #1 aguarda IFIX e I30 aguarda validação do consumidor
 ✅ FT-002 · Contratos e escopo convergente da FT-001
-✅ FT-002 e FT-001 · API estática, fontes, 16 perfis e Pages · #2, FT-001/adendos 02–05
+✅ FT-002 e FT-001 · API estática, fontes, 16 perfis e Pages eb2e321 · #2 encerrada, FT-001/adendos 02–07

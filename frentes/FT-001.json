@@ -6,7 +6,7 @@
   "prioridade": "alta",
   "status": "em andamento",
   "inicio": "2026-12-22T17:05:56-03:00",
-  "atualizacao": "2026-12-27T00:46:11.790Z",
+  "atualizacao": "2026-12-27T01:01:45.061Z",
   "conclusao": null,
   "etapas": [
     [
@@ -88,6 +88,7 @@
     "Automação unificada, commit de promoção isolado e publicação por Pages. Revisão determinística Localworker 17 testes seguida de suíte com 18. Bundle TR original retornou 400 por datas com hífen. Aplicada média mensal prevista em src em 45447ad e 1,93% conferido em 22/12. Histórico preservado. Próximo confirmar branch de páginas, HTTPS e reversão.",
     "Pages 2769f9b e renovação verificados. 39 rotas e 30 JSONs CORS, hash v1 e compatibilidade externa, auditoria 1683 observações, reversão simulada e reexecução sem mudança passaram. Evidências remetidas à origem com autorização para validação paralela. Pendente IFIX e aceite do consumidor. Nenhuma retirada.",
     "Experimento 1 reproduzível de 60 meses, horizontes 12, 24 e 36, perdas assimétricas, controle e candidato isolados em dev. 21 testes passaram. Ganhos não generalizáveis. Sem promoção de experimento.",
-    "Adendos 02–05. Pages 7dd39de, fonte bacdce2. 16 perfis, 64 janelas, 49 respostas idênticas e 39 JSONs CORS. GitHub Actions 52033708268, ensaio sem promoção, 26 testes. #1 ainda sem IFIX. #2 validada. I30 sem retirada do controle. Ver operacao/evidencias.md."
+    "Adendos 02–05. Pages 7dd39de, fonte bacdce2. 16 perfis, 64 janelas, 49 respostas idênticas e 39 JSONs CORS. GitHub Actions 52033708268, ensaio sem promoção, 26 testes. #1 ainda sem IFIX. #2 validada. I30 sem retirada do controle. Ver operacao/evidencias.md.",
+    "Adendos 06–07. #2 encerrada com evidências no comentário 8107955533. Pages eb2e321, fonte bacdce2, 16 séries e 16 perfis. 49 respostas idênticas e 39 JSONs CORS. #1 aberta. Em 120 arquivos CVM, 444.823 registros e nenhuma referência ao IFIX. Aprendizado sintético verificado em memória. Falta fonte de 120 retornos com redistribuição comprovada. I30 depende de prova no consumidor. Preservar controle e alterações preexistentes. Ver operacao/evidencias.md e operacao/ifix.md."
   ]
 }
