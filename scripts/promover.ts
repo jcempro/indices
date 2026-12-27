@@ -159,6 +159,19 @@ assert(
 	html.includes(desempenho({ catalogo, selecoes })),
 	'Relatório de aprendizado divergente',
 );
+const fontes = html.match(
+	/<details id="referencias"><summary>Fontes acadêmicas e estudo de previsão<\/summary>[\s\S]*?<\/details>/,
+)?.[0];
+assert(fontes, 'Referências acadêmicas ausentes ou expandidas');
+for (const trecho of [
+	'/operacao/previsao.md',
+	'10.1016/S0169-2070(00)00065-0',
+	'10.1080/00401706.1970.10488634',
+	'10.1016/j.ijforecast.2022.11.005',
+	'S2666143823000042',
+	'rpm202512b6p.pdf',
+])
+	assert(fontes.includes(trecho), 'Referência ausente ' + trecho);
 const tabela = html.match(
 	/<section id="series">[\s\S]*?<\/section>/,
 )?.[0];

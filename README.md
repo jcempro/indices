@@ -104,6 +104,8 @@ Se uma publicação falhar, recupere o último arquivo válido do histórico em 
 
 Para reproduzir o [experimento](RCF/estudos.md) com o histórico local, execute `node scripts/estudos.ts __tmp__comparacao.json`. A saída no terminal mostra código, horizonte em meses, número de cortes e perdas médias ponderadas do retorno nominal para previsão constante, controle com perfil e candidato de regime. O JSON guarda parâmetros, hash de entrada, cortes, erros e estatísticas. Valores menores de perda são preferíveis dentro da mesma linha. O estudo não modifica o site.
 
+O [estudo de previsão por indicador e prazo](operacao/previsao.md) compara oito estratégias em 1 e 12 meses. Rode `node scripts/estudos.ts --previsao __tmp__previsao.json` com um nome de saída novo. As [referências acadêmicas](https://indices.jcem.pro/#referencias) e os testes experimentais ficam separados das previsões em produção.
+
 No corte de novembro de 2026, em 12 meses, o candidato ficou abaixo da perda do controle em Selic (0,068998 ante 0,073042 em 26 cortes) e acima no IDIV (0,060132 ante 0,057021 em cinco cortes). Para as bolsas em 36 meses há apenas um corte por série. Não há evidência de ganho geral. Projeções não são garantias.
 
 ## Fontes e limites

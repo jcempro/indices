@@ -18,7 +18,14 @@
 <div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div></section>
 <section id="aprendizado"><h2>Aprendizado e desempenho</h2>
 {{desempenho}}
-<p><a href="#usar-perfil">Como ler Machinelearning no JSON da série</a></p></section>
+<p><a href="#usar-perfil">Como ler Machinelearning no JSON da série</a></p>
+<details id="referencias"><summary>Fontes acadêmicas e estudo de previsão</summary>
+<p>O <a href="https://github.com/jcempro/indices/blob/dev/operacao/previsao.md">estudo com as 16 séries</a> compara os erros por indicador e prazo. As alternativas testadas em separado ainda não geram as estimativas da API.</p>
+<ul>
+<li><strong>Avaliação no tempo.</strong> A cada mês, o teste refaz a previsão usando o histórico até aquela data. Veja <a href="https://doi.org/10.1016/S0169-2070(00)00065-0">Tashman (2000)</a> sobre essa avaliação e <a href="https://arxiv.org/abs/0912.0902">Gneiting (2011)</a> sobre a escolha da medida de erro. A tolerância de 4% é uma regra do Índices.</li>
+<li><strong>Alternativas testadas.</strong> Comparamos <a href="https://otexts.com/fpp3/">repetição e suavização</a>, <a href="https://doi.org/10.1080/00401706.1970.10488634">regressão ridge</a> (<a href="https://online.stat.psu.edu/stat508/Lesson06.html" lang="en">Penn State</a>) e <a href="https://doi.org/10.1016/j.ijforecast.2022.11.005">combinação de previsões</a>. A regra de escolha por prazo é experimental.</li>
+<li><strong>Inflação brasileira.</strong> <a href="https://www.sciencedirect.com/science/article/pii/S2666143823000042">Araujo e Gaglianone (2023)</a> (<a href="https://www.bcb.gov.br/content/publicacoes/WorkingPaperSeries/wps561.pdf">versão de trabalho em PDF</a>) e o <a href="https://www.bcb.gov.br/content/ri/relatorioinflacao/202512/rpm202512b6p.pdf">Banco Central (2025, PDF)</a> orientam a proposta de testar novos indicadores. Os resultados desses estudos se referem ao IPCA.</li>
+</ul></details></section>
 <section id="series"><h2>Séries históricas</h2>
 <p>O nome abre um único JSON com as observações em <code>a</code> e as estimativas e testes em <code>Machinelearning</code>. Os valores desta tabela são históricos. <strong>Fonte</strong> leva ao Banco Central ou às lâminas da CVM.</p>
 <p id="leitura">Compare a variação mensal e o acumulado de 12 meses. Para a PNAD, leia a taxa observada e a média de 12 meses. Para o IBC-Br, leia a variação do nível sem ajuste sazonal.</p>
