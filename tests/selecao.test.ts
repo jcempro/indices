@@ -1,0 +1,135 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { catalogar } from '../motor/catalogo.ts';
+import { validarEntrega } from '../motor/pacote.ts';
+import { selecionar } from '../motor/selecao.ts';
+import { metricas } from '../motor/aprender.ts';
+import {
+	dataMes,
+	mes,
+	escala,
+	media,
+	soma,
+} from '../motor/calculo.ts';
+import { desempenho } from '../site/desempenho.ts';
+
+const conjunto = catalogar(
+	validarEntrega(readFileSync('dados/indicadores.json'), false),
+	JSON.parse(readFileSync('dados/complementos.json', 'utf8')),
+);
+const { dados, catalogo, selecoes, arquivos } = conjunto;
+
+test('Cada recomendação aponta para a melhor opção apta e confere com o JSON servido', () => {
+	for (const { id, perfil } of catalogo) {
+		const s = selecoes[id];
+		if (!perfil) {
+			assert.equal(s, undefined);
+			continue;
+		}
+		assert.deepEqual(
+			(arquivos.get(perfil) as { selecao: typeof s }).selecao,
+			s,
+		);
+		assert.equal(s.comparacao.length, 12);
+		assert.equal(s.unidade, id === 'pnad' ? '%' : 'fração');
+		assert.equal(
+			s.especialista,
+			['195', '4390', '4391', 'tr'].includes(id) ? 'recente'
+			: ['ibov', 'idiv', 'sp500', 'ifix'].includes(id) ? 'atenuado'
+			: 'sazonal',
+		);
+		const escolhido = s.comparacao
+			.filter((c) => c.apto)
+			.sort((a, b) => a.escore - b.escore)[0];
+		assert.deepEqual(s.escolha, {
+			modelo: escolhido.modelo,
+			janela: escolhido.janela,
+		});
+		const base = s.comparacao.find(
+			(c) => c.modelo === 'referencia' && c.apto,
+		)!;
+		if (escolhido.modelo !== 'referencia')
+			assert(escolhido.mae.every((v, i) => v < base.mae[i]));
+		assert(
+			s.estimativas.every(
+				(e) => Number.isFinite(e.valor) && Number.isFinite(e.base),
+			),
+		);
+		const teste = s.teste!;
+		assert.equal(teste.cortes, 24);
+		assert.equal(mes(teste.fim) + 12, mes(dados[id].m));
+		for (const e of teste.erros)
+			assert.equal(e.menor + e.igual + e.maior, teste.cortes);
+	}
+});
+
+test('Reproduzir o teste com prefixos sem acesso aos meses futuros, inclusive na janela longa e na PNAD', () => {
+	for (const id of ['195', 'igpm', 'pnad']) {
+		const { a, m } = dados[id],
+			taxas = a.map((v) => v / escala(id));
+		const teste = selecoes[id].teste!;
+		const historico = Array.from({ length: teste.cortes }, (_, k) => {
+			const i = a.length - 12 - teste.cortes + 1 + k;
+			const origem = dataMes(mes(m) - a.length + i);
+			const decisao = selecionar(id, taxas.slice(0, i), origem);
+			if (!k) assert.equal(origem, teste.inicio);
+			return decisao.estimativas.map((e) => {
+				const futuro = taxas.slice(i, i + e.prazo);
+				const observado =
+					id === 'pnad' ?
+						media(futuro.map((v) => 100 * v))
+					:	Math.expm1(soma(futuro.map(Math.log1p)));
+				return {
+					base: e.base - observado,
+					regra: e.valor - observado,
+				};
+			});
+		});
+		teste.erros.forEach((e, p) => {
+			assert.deepEqual(
+				e.regra,
+				metricas(historico.map((c) => c[p].regra)),
+			);
+			assert.deepEqual(
+				e.base,
+				metricas(historico.map((c) => c[p].base)),
+			);
+		});
+	}
+});
+
+test('Sem ganho ou amostra suficiente a referência prevalece e não se inventa um teste', () => {
+	const curto = selecionar('433', Array(80).fill(0), '2026-11');
+	assert.equal(curto.teste, null);
+	assert.deepEqual(curto.comparacao, []);
+	assert.deepEqual(curto.escolha, {
+		modelo: 'referencia',
+		janela: 12,
+	});
+	const zero = selecionar('ibov', Array(120).fill(0), '2026-11');
+	assert.deepEqual(zero.escolha, curto.escolha);
+	assert(zero.teste!.erros.every((e) => e.igual === 24));
+	assert(zero.comparacao.every((c) => c.escore === 0));
+	assert.throws(() =>
+		selecionar('pnad', Array(120).fill(-0.01), '2026-11'),
+	);
+});
+
+test('Relatório estático contabiliza inclusive empates e perdas e aponta para o perfil de cada série', () => {
+	const html = desempenho(conjunto);
+	for (const c of catalogo)
+		if (c.perfil) assert(html.includes('href="' + c.perfil + '"'));
+	for (const p of [0, 1]) {
+		const erros = Object.values(selecoes).map(
+			(s) => s.teste!.erros[p],
+		);
+		const n = erros.filter((e) => e.regra[0] < e.base[0]).length;
+		const k = erros.filter((e) => e.regra[0] > e.base[0]).length;
+		assert(
+			html.includes(
+				`Melhora em ${n} · Empate em ${erros.length - n - k} · Piora em ${k}`,
+			),
+		);
+	}
+});

@@ -14,6 +14,7 @@ import { validarEntrega, preservar } from '../motor/pacote.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { modelos } from '../motor/modelos.ts';
 import { validarTR } from '../site/consulta-legada.ts';
+import { desempenho } from '../site/desempenho.ts';
 
 const [modo, confirmado] = process.argv.slice(2);
 assert(['ensaiar', 'preparar', 'promover'].includes(modo));
@@ -97,10 +98,11 @@ const arquivos = [
 const modelo = modelos(pacote, pacote.d[433].m, extras);
 for (const k of ['mensal', 'anual'] as const)
 	assert.deepEqual(json('api/v1/' + k + '.json'), modelo[k]);
-const { arquivos: recursos, catalogo } = catalogar(
-	entrega,
-	complementos,
-);
+const {
+	arquivos: recursos,
+	catalogo,
+	selecoes,
+} = catalogar(entrega, complementos);
 for (const [path, esperado] of recursos) {
 	arquivos.push(path);
 	assert.equal(ler(path).toString(), JSON.stringify(esperado), path);
@@ -116,7 +118,14 @@ assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
 const html = ler('index.html').toString();
 assert(html.includes(pacote.h) && html.includes(complementos.h));
 assert(!html.includes('{{'));
-const linhas = html.match(/<tr><th scope="row">.*?<\/tr>/g) ?? [];
+assert(
+	html.includes(desempenho({ catalogo, selecoes })),
+	'Relatório de aprendizado divergente',
+);
+const tabela = html.match(
+	/<section id="series">[\s\S]*?<\/section>/,
+)?.[0];
+const linhas = tabela?.match(/<tr><th scope="row">.*?<\/tr>/g) ?? [];
 assert.equal(
 	linhas.length,
 	catalogo.filter((c) => c.disponivel).length,

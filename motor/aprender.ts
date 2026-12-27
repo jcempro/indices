@@ -10,7 +10,7 @@ import {
 
 const limitar = (v: number, max: number) =>
 	Math.max(-max, Math.min(v, max));
-function estimar(amostra: number[]) {
+export function estimar(amostra: number[]) {
 	const centro = mediana(amostra),
 		mad = mediana(amostra.map((n) => Math.abs(n - centro)));
 	if (!mad || amostra.length < 12) return [0, 0, 0, 0];

@@ -3,6 +3,7 @@ import coleta from '../config/coleta.json' with { type: 'json' };
 import fontes from '../config/complementos.json' with { type: 'json' };
 import { escala, exigir, mes } from './calculo.ts';
 import { treinarJanelas } from './aprender.ts';
+import { selecionar } from './selecao.ts';
 import { urlSGS } from './fontes.ts';
 import { metodo, nomes } from './modelos.ts';
 import { todas, type validarEntrega } from './pacote.ts';
@@ -15,6 +16,7 @@ export function catalogar(
 ) {
 	const dados = { ...extras.series, ...todas(pacote) };
 	const arquivos = new Map<string, unknown>();
+	const selecoes: Record<string, ReturnType<typeof selecionar>> = {};
 	const catalogo = Object.entries(nomes).map(([id, nome]) => {
 		const x = dados[id];
 		const extra = fontes[id as keyof typeof fontes];
@@ -48,15 +50,17 @@ export function catalogar(
 			};
 			arquivos.set(serie, { ...meta, escala: escala(id), a: x.a });
 			if (perfil) {
-				let janelas = auditoria[id];
-				if (extra) {
-					const valores = x.a.map((v) => v / escala(id));
-					const taxas =
-						id === 'ibc' ?
-							valores.slice(1).map((v, i) => v / valores[i] - 1)
-						:	valores;
-					janelas = treinarJanelas(taxas, id === 'pnad');
-				}
+				const valores = x.a.map((v) => v / escala(id));
+				const taxas =
+					id === 'ibc' ?
+						valores.slice(1).map((v, i) => v / valores[i] - 1)
+					:	valores;
+				const janelas =
+					extra ?
+						treinarJanelas(taxas, id === 'pnad')
+					:	auditoria[id];
+				const selecao = selecionar(id, taxas, x.m);
+				selecoes[id] = selecao;
 				exigir(
 					janelas && Object.keys(janelas).length,
 					'Aprendizado ausente ' + id,
@@ -88,6 +92,7 @@ export function catalogar(
 						'máximo',
 					],
 					janelas,
+					selecao,
 				});
 			}
 		}
@@ -124,5 +129,5 @@ export function catalogar(
 		catalogo,
 	};
 	arquivos.set('api/v1/constantes.json', constantes);
-	return { arquivos, catalogo, dados };
+	return { arquivos, catalogo, dados, selecoes };
 }

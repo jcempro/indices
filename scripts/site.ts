@@ -14,6 +14,7 @@ import { modelos, agregar } from '../motor/modelos.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { validarClientes } from '../motor/legado.ts';
 import { validarTR } from '../site/consulta-legada.ts';
+import { desempenho } from '../site/desempenho.ts';
 
 const [arquivo, saida, ref = 'origin/main'] = process.argv.slice(2);
 exigir(
@@ -27,7 +28,7 @@ const complementos = JSON.parse(
 	readFileSync('dados/complementos.json', 'utf8'),
 );
 const extras = validarExtras(complementos);
-const { dados, arquivos, catalogo } = catalogar(
+const { dados, arquivos, catalogo, selecoes } = catalogar(
 	entrega,
 	complementos,
 );
@@ -189,6 +190,7 @@ const html = readFileSync('site/index.html', 'utf8')
 			'">',
 	)
 	.replace('{{linhas}}', linhas)
+	.replace('{{desempenho}}', desempenho({ catalogo, selecoes }))
 	.replace('{{corte}}', corte)
 	.replace(
 		'{{faltantes}}',
