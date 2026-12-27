@@ -4,7 +4,7 @@
 
 O catálogo v1 DEVE distinguir produtor, canal de obtenção, referência externa, série e aprendizado. Para cada série informar caminhos reais, competência, coleta, escala, método e unidade. Ausência de recurso implica caminho nulo. A data da coleta não representa a divulgação pelo produtor nem a implantação. Somente o aprendizado ajusta modelos ao passado, inclusive os perfis resumidos em `o`. Conversão de escala, variações, estatísticas e agregações são determinísticas e independem desse ajuste.
 
-Preservar os campos v1. Ampliar o catálogo por adição. Conferir catálogo, séries, perfis e matrizes completos contra a mesma base antes de promover. Medir bytes em UTF-8 em cada montagem. Documentar ordens, arredondamento, defasagem e limites de representação sem transformar estimativas em garantias.
+Preservar os campos v1. Ampliar o catálogo por adição. Conferir catálogo, séries, [perfis de todas as séries disponíveis](estudos.md) e matrizes completos contra a mesma base antes de promover. Medir bytes em UTF-8 em cada montagem. Documentar ordens, arredondamento, defasagem e limites de representação sem transformar estimativas em garantias.
 
 ## Catálogo complementar da issue 1
 
