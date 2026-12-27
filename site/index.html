@@ -95,12 +95,21 @@ if (resultado) {
 <p>O ajuste precisa reduzir o MAE em ambos os prazos sem aumentar o viés absoluto, a contagem ou a média dos excessos. Empates favorecem a referência. A seleção usa até 36 datas completas com pelo menos 60 meses prévios e 12 seguintes observados. Com menos de 12 datas, prevalece a referência de 12 meses.</p>
 <p>Para medir os resultados, repetimos a escolha em até 24 datas usando somente resultados já encerrados em cada decisão. A tolerância de 4% serve para avaliar o que foi escolhido. Os <a href="https://github.com/jcempro/indices/blob/dev/RCF/estudos.md">critérios de seleção</a> e os <a href="https://github.com/jcempro/indices/blob/dev/tests/selecao.test.ts">testes reproduzíveis</a> detalham o método.</p></details>
 <details><summary>Fontes e limites de uso</summary><p><a href="https://dadosabertos.bcb.gov.br/">BCB · SGS</a> distribui as séries de preços, juros, poupança (dia 1º), atividade e desemprego. O <a href="https://sidra.ibge.gov.br/tabela/1737">IBGE</a> apura IPCA, IPCA-15, INPC e PNAD. A FGV apura IGP-M, IGP-DI e INCC-M. O IPC-Fipe cobre São Paulo. O BCB publica a TR, a Selic e o IBC-Br. A taxa DI vem da B3. Retornos de índices em reais declarados nas <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas da CVM</a>, sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. O S&amp;P 500 BRL já incorpora câmbio. O tratamento de proventos nessa variante não é discriminado. Nenhum dividendo extra é somado. O histórico inicial do consolidado veio do <a href="https://livra.me/indicadores.json">controle do Livra.me</a> e foi <a href="https://github.com/jcempro/indices/blob/dev/operacao/evidencias.md">conferido com as fontes</a>.</p></details></section>
-<section id="sobre"><h2>Sobre o Índices</h2>
+<section id="sobre"><h2>Sobre e licença</h2>
+<p class="intro"><strong>Índices</strong> por <a href="https://www.jeancarloem.com">JeanCarloEM.com</a>. O <a href="https://github.com/jcempro/indices/tree/dev">código-fonte</a> do projeto está disponível sob a <a href="https://github.com/jcempro/indices/blob/dev/LICENSE">Mozilla Public License 2.0</a>.</p>
 <article class="certificacao" aria-labelledby="titulo-cpa">
 <img src="anbima-cpa.svg" width="100" height="100" alt="Selo CPA da ANBIMA" loading="lazy" decoding="async">
 <div><h3 id="titulo-cpa">Certificação profissional</h3>
 <p>Um profissional certificado pela ANBIMA desenvolve e mantém o Índices. A certificação CPA é pessoal e não representa endosso da ANBIMA ao site, aos dados ou às estimativas.</p>
 <a href="https://anbimaedu.com.br/consulta-certificado?idCertificado=44283596-9957-41ea-9b09-07396d7808c3" target="_blank" rel="noopener noreferrer">Consultar certificação na ANBIMA <span>(nova aba) ↗</span></a>
 <p>Confira a situação e a validade no ANBIMA Edu.</p></div>
-</article></section></main>
+</article>
+<h3>Fontes e atribuições</h3>
+<p>O <a href="https://dadosabertos.bcb.gov.br/">Banco Central</a> distribui séries próprias e de instituições como IBGE, FGV, Fipe e B3. O <a href="api/v1/constantes.json">catálogo</a> identifica a origem de cada indicador. O histórico inicial do consolidado veio do <a href="https://www.livra.me/">Livra.me</a>.</p>
+<p>Os retornos de Ibovespa, IDIV e S&amp;P 500 em reais foram extraídos das <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas de fundos da CVM</a>, disponibilizadas sob a <a href="https://opendatacommons.org/licenses/odbl/1-0/">Open Database License (ODbL 1.0)</a>.</p>
+<p>O selo CPA pertence à ANBIMA. Os gráficos interativos usam <a href="https://preactjs.com/">Preact</a>, de Jason Miller e colaboradores. Os dados, as marcas e os componentes de terceiros seguem os termos dos respectivos titulares.</p>
+<details id="licenca-preact"><summary>Licença MIT do Preact</summary>
+<pre lang="en">{{licencaPreact}}</pre></details>
+<div class="links"><a href="https://github.com/jcempro/indices/archive/refs/heads/dev.zip">Baixar código-fonte (ZIP) ↓</a></div>
+</section></main>
 <footer><a href="legado.html">Demonstração anterior ↗</a><a href="#topo">Voltar ao topo ↑</a></footer></body></html>

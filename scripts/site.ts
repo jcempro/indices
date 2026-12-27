@@ -164,8 +164,19 @@ const linhas = catalogo
 		return `<tr><th scope="row"><a href="${serie}" aria-label="${titulo} · histórico e aprendizado em JSON">${titulo}</a><small>${m}</small></th><td>${m}</td><td>${pct(ultimo)}</td><td>${pct(agregar(id, valores))}</td><td><a href="${linkFonte}" aria-label="Fonte de ${titulo} · ${identificacao}">Fonte</a></td></tr>`;
 	})
 	.join('');
+// Conservar o aviso da dependência que será incorporada ao lab.js.
+const licencaPreact = readFileSync(
+	'node_modules/preact/LICENSE',
+	'utf8',
+)
+	.replaceAll('\r\n', '\n')
+	.trim()
+	.replaceAll('&', '&amp;')
+	.replaceAll('<', '&lt;')
+	.replaceAll('>', '&gt;');
 const html = readFileSync('site/index.html', 'utf8')
 	.replaceAll('\r\n', '\n')
+	.replace('{{licencaPreact}}', () => licencaPreact)
 	.replace(
 		'<body>',
 		'<body data-hash="' +

@@ -243,7 +243,20 @@ th {
 	margin-top: auto;
 	align-self: flex-start;
 }
+#sobre .intro a {
+	font-weight: 600;
+}
+#sobre .links {
+	margin-top: 1.5rem;
+}
+#licenca-preact pre {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+	color: var(--sub);
+	padding: 1rem;
+}
 .certificacao {
+	margin: 1.5rem 0 2rem;
 	display: flex;
 	align-items: center;
 	gap: clamp(1rem, 3vw, 2rem);

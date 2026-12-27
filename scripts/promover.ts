@@ -121,6 +121,27 @@ const html = ler('index.html').toString();
 assert(html.includes(pacote.h) && html.includes(complementos.h));
 assert(!html.includes('{{'));
 assert(!html.includes('api/v1/aprendizado/'));
+const sobre = html.match(
+	/<section id="sobre">[\s\S]*?<\/section>/,
+)?.[0];
+assert(sobre, 'Seção Sobre ausente');
+for (const link of [
+	'https://www.jeancarloem.com',
+	'https://github.com/jcempro/indices/tree/dev',
+	'https://github.com/jcempro/indices/blob/dev/LICENSE',
+	'https://dadosabertos.bcb.gov.br/',
+	'https://dados.cvm.gov.br/dataset/fi-doc-lamina',
+	'https://opendatacommons.org/licenses/odbl/1-0/',
+	'https://preactjs.com/',
+])
+	assert(
+		sobre.includes('href="' + link + '"'),
+		'Crédito ausente em Sobre: ' + link,
+	);
+assert.match(
+	sobre,
+	/The MIT License[\s\S]*Copyright .*Jason Miller[\s\S]*THE SOFTWARE IS PROVIDED/,
+);
 assert(
 	html.includes(origem(pacote, selecoes)),
 	'Exemplo do IPCA divergente',
@@ -129,9 +150,9 @@ assert.deepEqual(
 	ler('anbima-cpa.svg'),
 	executar(['show', fonte + ':site/anbima-cpa.svg']),
 );
-assert(html.includes('src="anbima-cpa.svg"'));
+assert(sobre.includes('src="anbima-cpa.svg"'));
 assert.match(
-	html,
+	sobre,
 	/href="https:\/\/anbimaedu\.com\.br\/consulta-certificado\?idCertificado=[a-f0-9-]{36}" target="_blank" rel="noopener noreferrer"/,
 );
 assert(
