@@ -1,0 +1,17 @@
+{
+  "versao": 2,
+  "origens": 24,
+  "minimo": 60,
+  "prazos": [1, 12],
+  "adicionaisMensais": 11,
+  "alpha": 0.3,
+  "penalidadeRidge": 0.1,
+  "janelaRidge": 120,
+  "avaliacoes": 24,
+  "minAvaliacoes": 12,
+  "reducaoMinima": 0.1,
+  "coberturaAlvo": 0.8,
+  "combinacao": ["suave", "sazonal", "ridge"],
+  "candidatos": ["ultimo", "sazonal", "suave", "ridge", "media"],
+  "regra": "Por prazo, menor MAE passado com redução mínima de 10% e sem perder acertos frente à produção. Sem elegível, manter produção."
+}
