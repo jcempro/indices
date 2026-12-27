@@ -20,6 +20,18 @@ Compor inflação e adicional anual parametrizado sobre os mesmos meses. A adapt
 
 Produzir por série e janela o desvio populacional de log-retornos limitados, MAD original, inclinação de primeira ordem estável em (−1,1) e sinal condicional. Limitar influência a 3,5 MAD/0,6745 em torno da mediana. Sinal dos três últimos meses contra centro limitado, ponderado pela persistência e limitado pelo menor entre MAD e desvio. Sem dispersão, amostra insuficiente ou ganho comprovado, sinal zero. Avaliação cronológica em até 36 cortes, mínimo 12, horizontes de 1 e 12 meses. Exigir menor erro absoluto médio nos dois, erros de ambos os sinais, sem piora de viés absoluto, frequência ou excesso positivo médio. Conservar resultados rejeitados. Sobreposição não constitui independência. Sem treino no navegador.
 
+### Seleção por indicador e avaliação pública
+
+O [adendo 09](../.ia.rules/state/requests/FT-001/adendo-09.md) acrescenta `selecao` versionada a cada perfil individual. Manter intactos o consolidado, `janelas` e a avaliação AR(1) anterior. Comparar previsões de 1 e 12 meses no mesmo alvo e nas mesmas origens. Usar as quatro janelas, limitadas ao passado disponível, com pelo menos 60 observações anteriores a cada origem. A referência é a média histórica no espaço do treino. O generalista aplica o sinal AR(1) dissipado. Fixar antes da avaliação uma alternativa por família.
+
+- Juros, TR e poupança usam média exponencial com meia-vida de três meses.
+- Bolsa usa média atenuada pelo fator média² / (média² + variância populacional / n), zero se o denominador for nulo.
+- Preços, IBC-Br e PNAD combinam em partes iguais a média geral e a média do mês de calendário correspondente.
+
+Usar até 36 origens completas recentes, mínimo 12. Minimizar a média dos dois MAEs divididos pela média dos MAEs das referências no respectivo prazo (divisor 1 se zero). Escolher primeiro a referência de menor escore. Exigir do ajuste os vetos de I18–22 nos dois prazos contra essa referência e contra a da própria janela. Em empate preferir referência, generalista e menor janela nessa ordem. Sem histórico de validação suficiente, manter referência de 12 meses e indicar insuficiência.
+
+Repetir a escolha nas últimas 24 origens avaliáveis usando apenas resultados de 12 meses encerrados até cada decisão. Conservar métricas por prazo da regra e da referência então escolhida, contagens de erros absolutos menores, maiores e iguais, datas e unidades. Distinguir no site essa avaliação da seleção atual. Explicitar ganhos, perdas, sobreposição, limitação por revisões históricas e ausência de garantia futura. Gerar o relatório com o mesmo pacote da API, inclusive sem JavaScript. Documentar atributos, parâmetros, unidades, consumo, integridade, validade e exemplos de ambas as APIs.
+
 ## I23–29 · experimentos
 
 Experimento 1 isolado em dev. Fixar antes do ensaio os [parâmetros](../config/estudos.json). Alinhar pelo mês, calcular juros reais pelo quociente de fatores e recompor o nominal uma vez. Usar 60 meses passados como base geométrica e comparar com o perfil de produção recalculado no corte e com o candidato de regime. Confirmar direção nos dois últimos anos ante a mediana dos cinco anos, limitar por MAD e pelos dois desvios, máximo 0,0025 por mês e 0,02 no período em log. Meia-vida de seis meses. Para 12, 24 e 36 meses usar alvos consecutivos sem sobreposição no mesmo prazo. Dobrar o peso do erro de subestimação de inflação ou superestimação de retorno. Reportar também MAE, viés, extremos e inversões de sinal. Os prazos e séries compartilham dados. Não há independência estatística entre comparações. Nenhuma hipótese ou margem entra no boletim.
