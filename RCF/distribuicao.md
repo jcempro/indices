@@ -1,5 +1,7 @@
 # Distribuição e aceite
 
+Pelo [adendo 22](../.ia.rules/state/requests/FT-001/adendo-22.md), a seção Sobre DEVE identificar e vincular o autor, o código e sua licença MPL 2.0. Distinguir fontes e licenças dos dados, atribuir o selo e os componentes distribuídos e incluir o aviso da licença do Preact usado na montagem. Manter a consulta CPA e a leitura sem JavaScript.
+
 O primeiro parágrafo DEVE apresentar finalidade e entrega em JSON, identificar a API como redistribuidora do histórico de fontes oficiais e reconhecidas, distinguir cálculos verificáveis de estimativas próprias falíveis e atribuir a autoridade pelos dados às fontes de origem ([adendo 13](../.ia.rules/state/requests/FT-001/adendo-13.md)).
 
 Pelo [adendo 14](../.ia.rules/state/requests/FT-001/adendo-14.md), explicitar que toda métrica histórica calculada exclusivamente de observações oficiais conserva a origem oficial dos dados, mesmo quando o órgão não publica o resultado. Identificar a autoria do cálculo sem estender essa qualificação a projeções, regras próprias ou declarações de terceiros.
