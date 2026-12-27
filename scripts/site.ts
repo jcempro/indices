@@ -179,6 +179,7 @@ const linhas = catalogo
 	)
 	.join('');
 const html = readFileSync('site/index.html', 'utf8')
+	.replaceAll('\r\n', '\n')
 	.replace(
 		'<body>',
 		'<body data-hash="' +

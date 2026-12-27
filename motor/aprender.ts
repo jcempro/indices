@@ -10,11 +10,11 @@ import {
 
 const limitar = (v: number, max: number) =>
 	Math.max(-max, Math.min(v, max));
-function estimar(log: number[]) {
-	const centro = mediana(log),
-		mad = mediana(log.map((n) => Math.abs(n - centro)));
-	if (!mad || log.length < 12) return [0, 0, 0, 0];
-	const a = log.map(
+function estimar(amostra: number[]) {
+	const centro = mediana(amostra),
+		mad = mediana(amostra.map((n) => Math.abs(n - centro)));
+	if (!mad || amostra.length < 12) return [0, 0, 0, 0];
+	const a = amostra.map(
 		(n) =>
 			centro +
 			limitar(
@@ -57,17 +57,23 @@ export function superior(base: number[], novo: number[]) {
 		novo[5] > 0
 	);
 }
-export function treinar(taxas: number[], janela: number) {
+export function treinar(
+	taxas: number[],
+	janela: number,
+	nivel = false,
+) {
 	exigir(
 		cfg.janelas.includes(janela) &&
 			taxas.length >= janela &&
-			taxas.every((x) => x > -1 && x <= 1),
+			taxas.every((x) => (nivel ? x >= 0 : x > -1) && x <= 1),
 		'Treino inválido',
 	);
-	const log = taxas.map(Math.log1p);
+	// A PNAD mede uma taxa observada. O erro de uma média é expresso em pontos percentuais.
+	const amostra =
+		nivel ? taxas.map((v) => v * 100) : taxas.map(Math.log1p);
 	const inicio = Math.max(
 		Math.min(janela, 60),
-		log.length - 11 - cfg.treino.maxCortes,
+		amostra.length - 11 - cfg.treino.maxCortes,
 	);
 	const cortes: {
 		i: number;
@@ -75,8 +81,8 @@ export function treinar(taxas: number[], janela: number) {
 		rho: number;
 		sinal: number;
 	}[] = [];
-	for (let i = inicio; i + 12 <= log.length; i++) {
-		const passado = log.slice(Math.max(0, i - janela), i);
+	for (let i = inicio; i + 12 <= amostra.length; i++) {
+		const passado = amostra.slice(Math.max(0, i - janela), i);
 		const [, , rho, sinal] = estimar(passado);
 		cortes.push({ i, centro: media(passado), rho, sinal });
 	}
@@ -86,9 +92,15 @@ export function treinar(taxas: number[], janela: number) {
 				cortes.map(({ i, centro, rho, sinal }) => {
 					const deslocamento =
 						ativo ? (sinal * (1 - rho ** prazo)) / (1 - rho) : 0;
+					if (nivel)
+						return (
+							centro +
+							deslocamento / prazo -
+							media(amostra.slice(i, i + prazo))
+						);
 					return (
 						Math.expm1(centro * prazo + deslocamento) -
-						Math.expm1(soma(log.slice(i, i + prazo)))
+						Math.expm1(soma(amostra.slice(i, i + prazo)))
 					);
 				}),
 			);
@@ -97,7 +109,7 @@ export function treinar(taxas: number[], janela: number) {
 	const aprovado =
 		cortes.length >= cfg.treino.minCortes &&
 		erros.every((e) => superior(e.base, e.candidato));
-	const perfil = estimar(log.slice(-janela));
+	const perfil = estimar(amostra.slice(-janela));
 	if (!aprovado) perfil[3] = 0;
 	return {
 		perfil: perfil.map((n) => arredondar(n, 10)),
@@ -105,4 +117,12 @@ export function treinar(taxas: number[], janela: number) {
 		aprovado,
 		erros: cortes.length ? erros : [],
 	};
+}
+
+export function treinarJanelas(taxas: number[], nivel = false) {
+	return Object.fromEntries(
+		cfg.janelas
+			.filter((n) => n <= taxas.length)
+			.map((n) => [n, treinar(taxas, n, nivel)]),
+	);
 }

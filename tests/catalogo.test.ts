@@ -2,6 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { catalogar } from '../motor/catalogo.ts';
+import { treinar } from '../motor/aprender.ts';
 import { validarEntrega } from '../motor/pacote.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { modelos } from '../motor/modelos.ts';
@@ -22,14 +23,11 @@ const { catalogo, arquivos, dados } = catalogar(entrega, {
 
 test('Cada código identifica a série, o provedor e somente o aprendizado efetivamente gerado', () => {
 	assert.equal(new Set(catalogo.map((c) => c.id)).size, 17);
-	assert.equal(
-		arquivos.size,
-		1 + Object.keys(dados).length + Object.keys(pacote.o).length,
-	);
+	assert.equal(arquivos.size, 1 + 2 * Object.keys(dados).length);
 	for (const c of catalogo) {
 		const x = dados[c.id];
 		assert.equal(c.disponivel, !!x);
-		assert.equal(c.aprendizado, Object.hasOwn(pacote.o, c.id));
+		assert.equal(c.aprendizado, c.disponivel);
 		if (!x) {
 			assert.equal(c.id, 'ifix');
 			assert.match(
@@ -73,8 +71,55 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 				janelas: (typeof entrega.auditoria)[string];
 			};
 			assert.equal(perfil.vence, x.t + cfg.validadeMs);
-			assert.deepEqual(perfil.janelas, entrega.auditoria[c.id]);
+			if (!series[c.id])
+				assert.deepEqual(perfil.janelas, entrega.auditoria[c.id]);
+			else {
+				assert.deepEqual(
+					Object.keys(perfil.janelas).map(Number),
+					cfg.janelas,
+				);
+				for (const j of Object.values(perfil.janelas)) {
+					assert(j.cortes >= cfg.treino.minCortes);
+					assert(j.perfil.every(Number.isFinite));
+					assert.deepEqual(
+						j.erros.map((e) => e.prazo),
+						[1, 12],
+					);
+					if (!j.aprovado) assert.equal(j.perfil[3], 0);
+				}
+			}
 		} else assert.equal(c.perfil, null);
+	}
+});
+
+test('PNAD compara médias em pontos percentuais e IBC-Br usa variações consecutivas', () => {
+	const niveis = [...Array(12).fill(0.05), ...Array(12).fill(0.07)];
+	const resultado = treinar(niveis, 12, true);
+	assert.equal(resultado.cortes, 1);
+	assert.equal(resultado.aprovado, false);
+	for (const { base } of resultado.erros)
+		assert(Math.abs(base[3] + 2) < 1e-10);
+	assert.throws(() => treinar([...niveis, -0.01], 12, true));
+	for (const id of ['pnad', 'ibc']) {
+		const perfil = arquivos.get(
+			'api/v1/aprendizado/' + id + '.json',
+		) as {
+			controle: string;
+			metodo: { unidade: string };
+			janelas: (typeof entrega.auditoria)[string];
+		};
+		const a = dados[id].a.map((v) => v / escala(id));
+		const taxas =
+			id === 'ibc' ? a.slice(1).map((v, i) => v / a[i] - 1) : a;
+		assert.equal(perfil.controle, extras.h);
+		assert.equal(
+			perfil.metodo.unidade,
+			id === 'ibc' ? 'fração' : 'pontos percentuais',
+		);
+		assert.deepEqual(
+			perfil.janelas[120],
+			treinar(taxas, 120, id === 'pnad'),
+		);
 	}
 });
 

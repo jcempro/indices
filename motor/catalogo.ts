@@ -2,6 +2,7 @@ import cfg from '../config/indicadores.json' with { type: 'json' };
 import coleta from '../config/coleta.json' with { type: 'json' };
 import fontes from '../config/complementos.json' with { type: 'json' };
 import { escala, exigir, mes } from './calculo.ts';
+import { treinarJanelas } from './aprender.ts';
 import { urlSGS } from './fontes.ts';
 import { metodo, nomes } from './modelos.ts';
 import { todas, type validarEntrega } from './pacote.ts';
@@ -31,8 +32,7 @@ export function catalogar(
 			: sgs === null ? cfg.provedores.cvm
 			: urlSGS(sgs, mes(x.m) - 1, mes(x.m));
 		const serie = x ? 'api/v1/series/' + id + '.json' : null;
-		const perfil =
-			auditoria[id] ? 'api/v1/aprendizado/' + id + '.json' : null;
+		const perfil = x ? 'api/v1/aprendizado/' + id + '.json' : null;
 		if (x && serie) {
 			exigir(
 				fonte && fonte.startsWith('https://'),
@@ -47,10 +47,37 @@ export function catalogar(
 				controle: extra ? extras.h : pacote.h,
 			};
 			arquivos.set(serie, { ...meta, escala: escala(id), a: x.a });
-			if (perfil)
+			if (perfil) {
+				let janelas = auditoria[id];
+				if (extra) {
+					const valores = x.a.map((v) => v / escala(id));
+					const taxas =
+						id === 'ibc' ?
+							valores.slice(1).map((v, i) => v / valores[i] - 1)
+						:	valores;
+					janelas = treinarJanelas(taxas, id === 'pnad');
+				}
+				exigir(
+					janelas && Object.keys(janelas).length,
+					'Aprendizado ausente ' + id,
+				);
 				arquivos.set(perfil, {
 					...meta,
-					metodo: cfg.treino,
+					metodo:
+						id === 'pnad' ?
+							{
+								...cfg.treino,
+								versao: 'nivel-ar1-v1',
+								alvo: 'média da taxa observada',
+								unidade: 'pontos percentuais',
+							}
+						: id === 'ibc' ?
+							{
+								...cfg.treino,
+								alvo: 'variação relativa do nível',
+								unidade: 'fração',
+							}
+						:	cfg.treino,
 					vence: x.t + cfg.validadeMs,
 					medidas: [
 						'MAE',
@@ -60,8 +87,9 @@ export function catalogar(
 						'mínimo',
 						'máximo',
 					],
-					janelas: auditoria[id],
+					janelas,
 				});
+			}
 		}
 		return {
 			id,

@@ -8,7 +8,7 @@ import {
 	mes,
 	resumo,
 } from './calculo.ts';
-import { treinar } from './aprender.ts';
+import { treinarJanelas, type treinar } from './aprender.ts';
 import { isDeepStrictEqual } from 'node:util';
 import { createHash } from 'node:crypto';
 
@@ -123,14 +123,14 @@ export function gerar(
 				validar(id, x, agora, vigente);
 				const serie = x.a.map((v) => v / escala(id));
 				taxas[id] = serie;
-				auditoria[id] = {};
+				auditoria[id] = treinarJanelas(serie);
 				o[id] = {};
 				const j: Record<number, ReturnType<typeof resumo>> = {};
 				for (const n of cfg.janelas.filter(
 					(n) => n <= serie.length,
 				)) {
 					j[n] = resumo(serie.slice(-n));
-					const modelo = treinar(serie, n);
+					const modelo = auditoria[id][n];
 					auditoria[id][n] = modelo;
 					o[id][n] = modelo.perfil;
 				}
