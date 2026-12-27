@@ -1,3 +1,3 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 15–20 em .ia.rules/state/requests/FT-001. Unificar séries e desempenho mínimo versionado por ID e prazo. Aplicar 2% relativos ao observado, testar e publicar. Preservar as edições locais, I30 e IFIX pendentes.
+Adendos 15–21 em .ia.rules/state/requests/FT-001. Unificar histórico e Machinelearning por série, desempenho por indicador no catálogo. Testar 4% relativos contra 2%, verificar leituras e publicar. I30, IFIX e edições prévias preservados.

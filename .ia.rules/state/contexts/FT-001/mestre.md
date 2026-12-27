@@ -25,3 +25,5 @@ Adendo 17, usuário, 27/12/2026, SHA-256 9f8ec2ae45f493945c7225a3e34838a1446c982
 Adendo 18, usuário, 27/12/2026, SHA-256 4568af61c546f78f4d92b0c694cc56712b9607d81cd06f769f3ea0195f1cb44b. FT-002 e FT-001 limitam as métricas públicas ao necessário para comparar erro, eficiência e acertos, com definição verificável.
 
 Adendos 19–20, usuário, 27/12/2026, SHA-256 9163c6bb6c94d74ca901affc834aef66881e922e25976c5aebcee2e7a496d73e e 433ad9ed3d4f2b472c2e8566ca975346345eb2f4bd71b03368f7c47b52fbf89f. FT-002 fixa 2% relativos por resultado, FT-001 valida casos limite, separa erro de previsão e erro amostral e publica.
+
+Adendo 21, usuário, 27/12/2026, SHA-256 c3ba7a35936d903cf82c8b0f9592e5deda5272273d39ea58581c0a34013bbece. FT-002 e FT-001 adotam 4% relativos e justificam tecnicamente a alteração em comparação pareada com 2%.
