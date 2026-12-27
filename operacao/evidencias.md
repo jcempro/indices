@@ -66,3 +66,26 @@ Os testes compararam os pontos de 14 curvas em janelas de 12, 36, 60 e 120 meses
 O [selo CPA](https://www.livra.me/assets/anbima-cpa-Btwk11eP.svg) usado pelo Livra.me foi conferido como SVG estático e servido localmente. A [consulta pessoal no ANBIMA Edu](https://anbimaedu.com.br/consulta-certificado?idCertificado=44283596-9957-41ea-9b09-07396d7808c3) indicou situação ativa em 27/12/2026. A validade permanece na fonte.
 
 A [implantação de c8d81af](https://github.com/jcempro/indices/actions/runs/52152192688) passou. Em produção, 50 respostas HTTPS idênticas à montagem e 39 JSONs com CORS. Exemplos do guia executados. Conferidos tema claro e escuro, 320, 390, 768, 800 e 1280 pixels CSS, fonte a 125% em 320, leitura estática sem JavaScript e abertura da consulta em nova aba sem acesso à aba de origem.
+
+## Série unificada e tolerância relativa · adendos 15 a 21
+
+Na [fonte 85dc9cd](https://github.com/jcempro/indices/actions/runs/52153787808), 38 testes locais passaram, incluindo dois preexistentes fora do conjunto versionado. O ensaio isolado conferiu o Worker e o cliente Node. Em relação a c8d81af, a remoção apenas de Machinelearning em cada uma das 16 respostas reproduziu integralmente o objeto histórico anterior. O consolidado com o resumo o, o complemento, as matrizes, o gráfico e os clientes ficaram idênticos. Conferidos vencimento, escolha, referência, unidade, projeções e MAEs contra cada perfil anterior. A versão unificada não serve a rota de perfis.
+
+| JSON sem compressão | Antes em bytes | Depois em bytes |
+|---|---:|---:|
+| Séries e aprendizado | 97.147 | 22.482 |
+| Catálogo | 7.162 | 9.792 |
+| Total | 104.309 | 32.274 |
+
+As séries antes sem aprendizado ocupavam 13.680 bytes. O aumento para quem só lê o histórico individual foi de 8.802 bytes no conjunto. A consulta completa usa um GET por série. O catálogo agrega desempenho sem replicar previsões ou diagnósticos de treino. Foram atualizadas as mesmas duas folhas de contrato RCF/dados.md e RCF/estudos.md, de 15.446 para 17.498 bytes (aproximadamente 513 tokens adicionais a quatro bytes por token), para substituir a separação das rotas e tornar o teste reproduzível.
+
+A tolerância relativa de 4% admite um passo de 0,01 ponto percentual na apresentação de 0,25%. Com 2%, o mesmo passo já excede a faixa. A regra continua estrita para taxas baixas e exige coincidência exata no zero. É uma escolha do projeto para erro de previsão. O [guia de erros amostrais do IBGE](https://www.ibge.gov.br/biblioteca/visualizacao/livros/liv101898.pdf) trata da precisão de estimativas de pesquisas.
+
+| Prazo | Decisões nas 16 séries | Acertos a 2% | Acertos a 4% | Séries aprovadas a 4% |
+|---|---:|---:|---:|---:|
+| 1 mês | 384 | 12 | 29 | 0 |
+| 12 meses | 384 | 21 | 43 | 0 |
+
+Os dois ensaios usam as mesmas 24 decisões por série. MAE e ganho inalterados nos 32 pares de indicador e prazo. Aprovação exige todos os erros do prazo dentro do limite. A poupança atingiu 10 de 24 e 9 de 24. A sobreposição dos períodos e as revisões das séries limitam a extrapolação. As contagens descrevem o passado.
+
+[Pages 7c23c69](https://github.com/jcempro/indices/actions/runs/52153989154) verificado em produção. As 34 respostas HTTPS coincidiram com a montagem e os 23 JSONs responderam com CORS. As 16 rotas antigas retornaram 404. Em Chrome, os exemplos retornaram IPCA de 0,36%, média de 0,3933% e estimativa de 8,19% da poupança em 12 meses com 9 acertos e 15 erros. Conferidas as métricas do catálogo contra o arquivo da série, as 32 contagens na tabela, a navegação por teclado, temas, telas de 320 a 1280 pixels e leitura sem JavaScript.
