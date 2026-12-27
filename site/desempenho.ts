@@ -1,3 +1,4 @@
+import { tolerancia } from '../motor/selecao.ts';
 import type { catalogar } from '../motor/catalogo.ts';
 
 type Catalogo = ReturnType<typeof catalogar>;
@@ -18,6 +19,7 @@ export function desempenho({
 	catalogo,
 	selecoes,
 }: Pick<Catalogo, 'catalogo' | 'selecoes'>) {
+	const margem = (tolerancia * 100).toLocaleString('pt-BR') + '%';
 	const itens = catalogo
 		.filter((c) => c.aprendizado)
 		.map((c) => ({ ...c, s: selecoes[c.id] }));
@@ -68,20 +70,26 @@ export function desempenho({
 		})
 		.join('');
 	const linhas = itens
-		.map(({ nome, s, perfil }) => {
+		.map(({ nome, s, serie }) => {
 			const { modelo, janela } = s.escolha;
 			const fator = s.unidade === '%' ? 1 : 100;
 			const teste = s.teste;
 			const valores =
 				teste?.erros
 					.map(
-						({ base, regra, prazo }) =>
-							`<td data-prazo="${prazo === 1 ? '1 mês' : '12 meses'}">${numero(base[0] * fator)} → <strong>${numero(regra[0] * fator)}</strong></td>`,
+						({ base, regra, prazo, acertos }) =>
+							`<td data-prazo="${prazo === 1 ? '1 mês' : '12 meses'}">${numero(base[0] * fator)} → <strong>${numero(regra[0] * fator)}</strong><br><span class="nota">${acertos}/${teste.cortes} acertos · ${acertos === teste.cortes ? 'Aprovado' : 'Fora da meta'}</span></td>`,
 					)
 					.join('') ?? '<td colspan="2">Sem teste completo</td>';
-			return `<tr><th scope="row"><a href="${perfil}">${nome.replaceAll('&', '&amp;')}</a></th><td>${rotulos[modelo]} · ${janela} meses</td>${valores}</tr>`;
+			return `<tr><th scope="row"><a href="${serie}">${nome.replaceAll('&', '&amp;')}</a></th><td>${rotulos[modelo]} · ${janela} meses</td>${valores}</tr>`;
 		})
 		.join('');
+	const aprovadas = (prazo: number) =>
+		avaliados.filter(
+			({ s }) =>
+				s.teste!.erros.find((e) => e.prazo === prazo)?.acertos ===
+				s.teste!.cortes,
+		).length;
 	const amostras = [
 		...new Set(avaliados.map(({ s }) => s.teste!.cortes)),
 	];
@@ -99,8 +107,9 @@ export function desempenho({
 	<p>Repetimos a escolha em ${amostras.length === 1 ? amostras[0] : 'até 24'} datas por série, usando apenas o passado em cada decisão. Comparamos o erro absoluto médio (MAE) da regra com o da referência. Os números medem as decisões históricas, que podem diferir da escolha atual.</p>`
 		:	'<p>Ainda não há cortes suficientes para avaliar a regra.</p>'
 	}
-	<p class="nota">Os períodos de 12 meses se sobrepõem. O histórico atual pode conter revisões e não reproduz atrasos de divulgação. Ganhos passados não garantem ganho futuro.</p>
+	<p>A <a href="#desempenho">aprovação por prazo</a> exige que todos os testes fiquem na faixa de ±${margem} do valor observado. Em 1 mês, ${aprovadas(1)} de ${avaliados.length} séries cumpriram o critério. Em 12 meses, ${aprovadas(12)} de ${avaliados.length}.</p>
+<p class="nota">Os períodos de 12 meses se sobrepõem. O histórico atual pode conter revisões e não reproduz atrasos de divulgação. Ganhos passados não garantem ganho futuro.</p>
 	<details><summary>Escolha atual e erros por indicador</summary>
-	<p>Leia da esquerda para a direita, da referência para a regra. Erros em pontos percentuais, quanto menores, melhor. O nome abre o perfil com as datas de teste.</p>
+	<p>Leia da esquerda para a direita, da referência para a regra. Erros em pontos percentuais, quanto menores, melhor. O nome abre o JSON da série. Cada acerto admite até <a href="#desempenho">${margem} de erro relativo</a> sobre o valor observado.</p>
 	<table class="resultados" aria-label="Erro absoluto médio em pontos percentuais"><thead><tr><th scope="col">Indicador</th><th scope="col">Escolha atual</th><th scope="col">1 mês</th><th scope="col">12 meses</th></tr></thead><tbody>${linhas}</tbody></table></details>`;
 }

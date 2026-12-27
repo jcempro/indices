@@ -55,12 +55,7 @@ const arquivoTR =
 validarTR(JSON.parse(arquivoTR.toString()));
 const out = resolve(saida);
 mkdirSync(out);
-for (const pasta of [
-	'dist',
-	'assets/js',
-	'api/v1/series',
-	'api/v1/aprendizado',
-])
+for (const pasta of ['dist', 'assets/js', 'api/v1/series'])
 	mkdirSync(join(out, pasta), { recursive: true });
 const gravar = (nome: string, v: string | Uint8Array) =>
 	writeFileSync(join(out, nome), v, { flag: 'wx' });
@@ -151,35 +146,23 @@ const pct = (n: number) =>
 	});
 const linhas = catalogo
 	.filter((c) => c.disponivel)
-	.map(
-		({
-			id,
-			nome,
-			escala,
-			serie,
-			perfil,
-			fonte,
-			produtor,
-			canal,
-			sgs,
-		}) => {
-			const { m, a } = dados[id];
-			const titulo = nome.replaceAll('&', '&amp;');
-			const linkFonte = fonte!.replaceAll('&', '&amp;');
-			const identificacao = (
-				sgs ?
-					produtor + ' · SGS ' + sgs
-				:	produtor + ' · ' + canal).replaceAll('&', '&amp;');
-			const valores = a
-				.slice(id === 'ibc' ? -13 : -12)
-				.map((v) => v / escala);
-			const ultimo =
-				id === 'ibc' ?
-					valores.at(-1)! / valores.at(-2)! - 1
-				:	valores.at(-1)!;
-			return `<tr><th scope="row"><a href="${serie}" aria-label="${titulo} · série mensal">${titulo}</a><small>${m}</small></th><td>${m}</td><td>${pct(ultimo)}</td><td>${pct(agregar(id, valores))}</td><td><a href="${linkFonte}" aria-label="Fonte de ${titulo} · ${identificacao}">Fonte</a>${perfil ? '<a href="' + perfil + '" aria-label="Aprendizado de ' + titulo + '">Aprendizado</a>' : ''}</td></tr>`;
-		},
-	)
+	.map(({ id, nome, escala, serie, fonte, produtor, canal, sgs }) => {
+		const { m, a } = dados[id];
+		const titulo = nome.replaceAll('&', '&amp;');
+		const linkFonte = fonte!.replaceAll('&', '&amp;');
+		const identificacao = (
+			sgs ?
+				produtor + ' · SGS ' + sgs
+			:	produtor + ' · ' + canal).replaceAll('&', '&amp;');
+		const valores = a
+			.slice(id === 'ibc' ? -13 : -12)
+			.map((v) => v / escala);
+		const ultimo =
+			id === 'ibc' ?
+				valores.at(-1)! / valores.at(-2)! - 1
+			:	valores.at(-1)!;
+		return `<tr><th scope="row"><a href="${serie}" aria-label="${titulo} · histórico e aprendizado em JSON">${titulo}</a><small>${m}</small></th><td>${m}</td><td>${pct(ultimo)}</td><td>${pct(agregar(id, valores))}</td><td><a href="${linkFonte}" aria-label="Fonte de ${titulo} · ${identificacao}">Fonte</a></td></tr>`;
+	})
 	.join('');
 const html = readFileSync('site/index.html', 'utf8')
 	.replaceAll('\r\n', '\n')

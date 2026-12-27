@@ -120,6 +120,7 @@ assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
 const html = ler('index.html').toString();
 assert(html.includes(pacote.h) && html.includes(complementos.h));
 assert(!html.includes('{{'));
+assert(!html.includes('api/v1/aprendizado/'));
 assert(
 	html.includes(origem(pacote, selecoes)),
 	'Exemplo do IPCA divergente',
@@ -159,8 +160,8 @@ for (const c of catalogo) {
 		),
 		c.id,
 	);
-	assert.equal(linha?.includes('>Aprendizado</a>'), c.aprendizado);
-	if (c.perfil) assert(linha?.includes('href="' + c.perfil + '"'));
+	assert.equal(c.perfil, c.serie + '#/Machinelearning');
+	assert(json(c.serie).Machinelearning?.selecao, c.id);
 }
 const entradas = new Map<string, Buffer>();
 for (const path of arquivos) {

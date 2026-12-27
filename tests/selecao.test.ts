@@ -1,9 +1,9 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { catalogar } from '../motor/catalogo.ts';
+import { catalogar, resumirTeste } from '../motor/catalogo.ts';
 import { validarEntrega } from '../motor/pacote.ts';
-import { selecionar } from '../motor/selecao.ts';
+import { selecionar, acertou } from '../motor/selecao.ts';
 import { metricas } from '../motor/aprender.ts';
 import {
 	dataMes,
@@ -21,6 +21,58 @@ const conjunto = catalogar(
 	JSON.parse(readFileSync('dados/complementos.json', 'utf8')),
 );
 const { dados, catalogo, selecoes, arquivos } = conjunto;
+
+test('A tolerância de 4% é relativa ao observado, inclusiva e independente da escala', () => {
+	for (const x of [0.005, -0.005, 5, -5, 1e-9]) {
+		for (const k of [0.96, 1, 1.04]) assert(acertou(x * k, x));
+		for (const k of [0, 0.959999, 1.040001, -1])
+			assert(!acertou(x * k, x));
+	}
+	assert(acertou(0, 0));
+	assert(!acertou(1e-14, 0));
+	assert.throws(() => acertou(NaN, 1));
+	assert.throws(() => acertou(1, Infinity));
+});
+
+test('Desempenho v1 contém apenas a série solicitada ou todos os indicadores disponíveis no catálogo', () => {
+	const ler = (nome: string) =>
+		JSON.parse(JSON.stringify(arquivos.get(nome))).Machinelearning
+			.desempenho;
+	const geral = ler('api/v1/constantes.json');
+	assert.deepEqual(
+		Object.keys(geral.indices).sort(),
+		Object.keys(dados).sort(),
+	);
+	for (const { id, serie } of catalogo) {
+		if (!serie) continue;
+		const bloco = ler(serie);
+		const teste = selecoes[id].teste!;
+		assert.deepEqual(bloco, {
+			versao: 1,
+			unidade: 'pp',
+			tolerancia: 0.04,
+			indices: { [id]: geral.indices[id] },
+		});
+		const d = bloco.indices[id];
+		assert.equal(d.n, teste.cortes);
+		assert.deepEqual(Object.keys(d), ['1', '12', 'n']);
+		for (const e of teste.erros) {
+			const prazo = d[e.prazo];
+			assert.deepEqual(prazo, {
+				acertos: e.acertos,
+				aprovado: e.acertos === teste.cortes,
+				mae: Number(
+					(e.regra[0] * (id === 'pnad' ? 1 : 100)).toFixed(6),
+				),
+				ganho:
+					e.base[0] ?
+						Number((1 - e.regra[0] / e.base[0]).toFixed(6))
+					:	null,
+			});
+			assert(prazo.acertos >= 0 && prazo.acertos <= d.n);
+		}
+	}
+});
 
 test('Comparativos históricos usam o mesmo mês e a escala de cada série em todos os pontos', () => {
 	const ids = new Set<string>();
@@ -94,15 +146,17 @@ test('A projeção não interfere na observação nem na média verificável do 
 });
 
 test('Cada recomendação aponta para a melhor opção apta e confere com o JSON servido', () => {
-	for (const { id, perfil } of catalogo) {
+	for (const { id, serie } of catalogo) {
 		const s = selecoes[id];
-		if (!perfil) {
+		if (!serie) {
 			assert.equal(s, undefined);
 			continue;
 		}
+		const { versao, unidade, escolha, referencia, estimativas } = s;
 		assert.deepEqual(
-			(arquivos.get(perfil) as { selecao: typeof s }).selecao,
-			s,
+			JSON.parse(JSON.stringify(arquivos.get(serie))).Machinelearning
+				.selecao,
+			{ versao, unidade, escolha, referencia, estimativas },
 		);
 		assert.equal(s.comparacao.length, 12);
 		assert.equal(s.unidade, id === 'pnad' ? '%' : 'fração');
@@ -154,12 +208,20 @@ test('Reproduzir o teste com prefixos sem acesso aos meses futuros, inclusive na
 						media(futuro.map((v) => 100 * v))
 					:	Math.expm1(soma(futuro.map(Math.log1p)));
 				return {
+					acerto:
+						observado === 0 ?
+							e.valor === 0
+						:	Math.abs(e.valor / observado - 1) <= 0.04,
 					base: e.base - observado,
 					regra: e.valor - observado,
 				};
 			});
 		});
 		teste.erros.forEach((e, p) => {
+			assert.equal(
+				e.acertos,
+				historico.filter((c) => c[p].acerto).length,
+			);
 			assert.deepEqual(
 				e.regra,
 				metricas(historico.map((c) => c[p].regra)),
@@ -175,6 +237,7 @@ test('Reproduzir o teste com prefixos sem acesso aos meses futuros, inclusive na
 test('Sem ganho ou amostra suficiente a referência prevalece e não se inventa um teste', () => {
 	const curto = selecionar('433', Array(80).fill(0), '2026-11');
 	assert.equal(curto.teste, null);
+	assert.equal(resumirTeste(curto), null);
 	assert.deepEqual(curto.comparacao, []);
 	assert.deepEqual(curto.escolha, {
 		modelo: 'referencia',
@@ -182,6 +245,11 @@ test('Sem ganho ou amostra suficiente a referência prevalece e não se inventa 
 	});
 	const zero = selecionar('ibov', Array(120).fill(0), '2026-11');
 	assert.deepEqual(zero.escolha, curto.escolha);
+	assert.deepEqual(resumirTeste(zero), {
+		n: 24,
+		1: { mae: 0, ganho: null, acertos: 24, aprovado: true },
+		12: { mae: 0, ganho: null, acertos: 24, aprovado: true },
+	});
 	assert(zero.teste!.erros.every((e) => e.igual === 24));
 	assert(zero.comparacao.every((c) => c.escore === 0));
 	assert.throws(() =>
@@ -189,10 +257,10 @@ test('Sem ganho ou amostra suficiente a referência prevalece e não se inventa 
 	);
 });
 
-test('Relatório estático contabiliza inclusive empates e perdas e aponta para o perfil de cada série', () => {
+test('Relatório estático contabiliza inclusive empates e perdas e aponta para o JSON de cada série', () => {
 	const html = desempenho(conjunto);
 	for (const c of catalogo)
-		if (c.perfil) assert(html.includes('href="' + c.perfil + '"'));
+		if (c.serie) assert(html.includes('href="' + c.serie + '"'));
 	for (const p of [0, 1]) {
 		const erros = Object.values(selecoes).map(
 			(s) => s.teste!.erros[p],

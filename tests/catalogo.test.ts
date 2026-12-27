@@ -16,14 +16,17 @@ const entrega = validarEntrega(
 );
 const { pacote } = entrega;
 const series = validarExtras({ ...extras, v: 1 }, Date.now(), true);
-const { catalogo, arquivos, dados } = catalogar(entrega, {
-	...extras,
-	v: 1,
-});
+const { catalogo, arquivos, dados, diagnosticos } = catalogar(
+	entrega,
+	{
+		...extras,
+		v: 1,
+	},
+);
 
 test('Cada código identifica a série, o provedor e somente o aprendizado efetivamente gerado', () => {
 	assert.equal(new Set(catalogo.map((c) => c.id)).size, 17);
-	assert.equal(arquivos.size, 1 + 2 * Object.keys(dados).length);
+	assert.equal(arquivos.size, 1 + Object.keys(dados).length);
 	for (const c of catalogo) {
 		const x = dados[c.id];
 		assert.equal(c.disponivel, !!x);
@@ -52,7 +55,12 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 				'01/' + x.m.slice(5) + '/' + x.m.slice(0, 4),
 			);
 		} else assert.equal(c.fonte, cfg.provedores.cvm);
-		assert.deepEqual(arquivos.get(c.serie!), {
+		const { Machinelearning: perfil, ...historico } = JSON.parse(
+			JSON.stringify(arquivos.get(c.serie!)),
+		) as {
+			Machinelearning: { vence: number };
+		};
+		assert.deepEqual(historico, {
 			versao: 1,
 			id: c.id,
 			origem: c.origem,
@@ -65,20 +73,22 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 		assert.equal(c.m, x.m);
 		assert.equal(c.t, x.t);
 		if (c.aprendizado) {
-			assert.equal(c.perfil, 'api/v1/aprendizado/' + c.id + '.json');
-			const perfil = arquivos.get(c.perfil!) as {
-				vence: number;
-				janelas: (typeof entrega.auditoria)[string];
-			};
+			assert.equal(c.perfil, c.serie + '#/Machinelearning');
+			assert.deepEqual(Object.keys(perfil).sort(), [
+				'desempenho',
+				'selecao',
+				'vence',
+			]);
+			assert(!arquivos.has('api/v1/aprendizado/' + c.id + '.json'));
 			assert.equal(perfil.vence, x.t + cfg.validadeMs);
 			if (!series[c.id])
-				assert.deepEqual(perfil.janelas, entrega.auditoria[c.id]);
+				assert.deepEqual(diagnosticos[c.id], entrega.auditoria[c.id]);
 			else {
 				assert.deepEqual(
-					Object.keys(perfil.janelas).map(Number),
+					Object.keys(diagnosticos[c.id]).map(Number),
 					cfg.janelas,
 				);
-				for (const j of Object.values(perfil.janelas)) {
+				for (const j of Object.values(diagnosticos[c.id])) {
 					assert(j.cortes >= cfg.treino.minCortes);
 					assert(j.perfil.every(Number.isFinite));
 					assert.deepEqual(
@@ -115,20 +125,21 @@ test('IFIX sintético em memória completa as matrizes e treina sem alterar as d
 	for (const [id, x] of Object.entries(dados)) {
 		assert.deepEqual(simulado.dados[id], x);
 	}
-	const perfil = simulado.arquivos.get(
-		'api/v1/aprendizado/ifix.json',
+	const { controle, Machinelearning: perfil } = simulado.arquivos.get(
+		'api/v1/series/ifix.json',
 	) as {
 		controle: string;
-		janelas: (typeof entrega.auditoria)[string];
+		Machinelearning: { desempenho: { indices: object } };
 	};
-	assert.equal(perfil.controle, novo.pacote.h);
+	assert.equal(controle, novo.pacote.h);
+	assert.deepEqual(Object.keys(perfil.desempenho.indices), ['ifix']);
 	assert.deepEqual(
-		Object.keys(perfil.janelas).map(Number),
+		Object.keys(simulado.diagnosticos.ifix).map(Number),
 		[12, 36, 60, 120],
 	);
 	const taxas = a.map((v) => v / 10000);
 	for (const n of cfg.janelas) {
-		const j = perfil.janelas[n];
+		const j = simulado.diagnosticos.ifix[n];
 		assert.deepEqual(j, treinar(taxas, n));
 		assert.deepEqual(j.perfil, novo.pacote.o.ifix[n]);
 		assert.deepEqual(
@@ -177,23 +188,24 @@ test('PNAD compara médias em pontos percentuais e IBC-Br usa variações consec
 		assert(Math.abs(base[3] + 2) < 1e-10);
 	assert.throws(() => treinar([...niveis, -0.01], 12, true));
 	for (const id of ['pnad', 'ibc']) {
-		const perfil = arquivos.get(
-			'api/v1/aprendizado/' + id + '.json',
+		const { controle, Machinelearning: perfil } = arquivos.get(
+			'api/v1/series/' + id + '.json',
 		) as {
 			controle: string;
-			metodo: { unidade: string };
-			janelas: (typeof entrega.auditoria)[string];
+			Machinelearning: {
+				selecao: { unidade: string };
+			};
 		};
 		const a = dados[id].a.map((v) => v / escala(id));
 		const taxas =
 			id === 'ibc' ? a.slice(1).map((v, i) => v / a[i] - 1) : a;
-		assert.equal(perfil.controle, extras.h);
+		assert.equal(controle, extras.h);
 		assert.equal(
-			perfil.metodo.unidade,
-			id === 'ibc' ? 'fração' : 'pontos percentuais',
+			perfil.selecao.unidade,
+			id === 'ibc' ? 'fração' : '%',
 		);
 		assert.deepEqual(
-			perfil.janelas[120],
+			diagnosticos[id][120],
 			treinar(taxas, 120, id === 'pnad'),
 		);
 	}

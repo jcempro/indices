@@ -267,7 +267,10 @@ th {
 	margin: .8rem 0 0;
 	font-size: .9rem;
 }
-#conferir { scroll-margin-top: 1rem; }
+#conferir, #desempenho { scroll-margin-top: 1rem; }
+#api ul { max-width: 82ch; padding-left: 1.25rem; color: var(--sub); }
+#api li { margin: .6rem 0; }
+#api li code { color: var(--ink); }
 @media (max-width: 780px) {
 	header, nav { flex-wrap: wrap; gap: .8rem; }
 	.origens { grid-template-columns: 1fr; }
@@ -388,9 +391,7 @@ tbody a {
 	display: inline-block;
 	min-height: 1.5rem;
 }
-td:last-child a + a {
-	margin-left: 1rem;
-}
+
 code {
 	overflow-wrap: anywhere;
 }
@@ -449,14 +450,12 @@ details p {
 		width: fit-content;
 		margin-left: auto;
 	}
-	td:last-child a + a {
-		margin: .35rem 0 0 auto;
-	}
+
 	th:first-child {
 		overflow-wrap: anywhere;
 	}
 	td:last-child {
-		width: 7em;
+		width: 4.5em;
 	}
 	th {
 		font-size: 12px;

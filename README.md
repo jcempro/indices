@@ -7,7 +7,7 @@
 [![Node.js 24 ou superior](https://img.shields.io/badge/Node.js-24%2B-43853d?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
 [![Licença MPL 2.0](https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-blue)](LICENSE)
 
-A API distribui dados econômicos em **JSON compacto, com atualização semanal**. Ela não cria nem calcula os índices. Reúne observações de instituições oficiais ou reconhecidas, verifica o histórico e prepara estatísticas. O [site](https://indices.jcem.pro/) documenta a API e demonstra como explorar os dados com gráficos e tabelas.
+A API distribui dados econômicos em **JSON compacto, com atualização semanal**. Cada série separa as observações de fontes oficiais ou reconhecidas em `a` das estimativas experimentais em `Machinelearning`. Médias e acumulados históricos usam apenas os dados observados. O [site](https://indices.jcem.pro/) documenta a API e demonstra como explorar os dados com gráficos e tabelas.
 
 [Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](operacao/README.md)
 
@@ -22,25 +22,49 @@ Para economizar tráfego, baixe apenas a série de interesse. Este exemplo usa o
 ```js
 const r = await fetch('https://indices.jcem.pro/api/v1/series/433.json')
 if (!r.ok) throw Error('IPCA indisponível')
-const { m, t, a, escala } = await r.json()
+const { id, m, t, a, escala, Machinelearning } = await r.json()
 const idade = Date.now() - t
 if (idade < 0 || idade >= 30 * 86400000) throw Error('Confira a coleta')
 console.log(m, (100 * a.at(-1) / escala).toFixed(2) + '%')
+if (Machinelearning?.vence > Date.now()) {
+  const { escolha, estimativas, unidade } = Machinelearning.selecao
+  console.log('Projeções experimentais', escolha.modelo, estimativas, unidade)
+  const d = Machinelearning.desempenho
+  if (d.versao !== 1) throw Error('Versão desconhecida')
+  const teste = d.indices[id]
+  if (teste) {
+    const { acertos, aprovado, mae, ganho } = teste[12]
+    console.log({ acertos, erros: teste.n - acertos, aprovado, mae, ganho })
+  }
+}
 ```
 
 ## Aprendizado experimental
 
-Consulte o [desempenho por indicador](https://indices.jcem.pro/#aprendizado) e o [exemplo de consumo](https://indices.jcem.pro/#usar-perfil). No perfil individual, `selecao.escolha` informa o modelo e a janela atuais. `selecao.estimativas` compara a estimativa com a referência em 1 e 12 meses. `selecao.teste` mede as decisões históricas da regra, inclusive perdas e empates. Confira a unidade, o vencimento e o controle da série. Os campos anteriores de `janelas` continuam disponíveis.
+Consulte o [desempenho por indicador](https://indices.jcem.pro/#aprendizado) e o [exemplo de consumo](https://indices.jcem.pro/#usar-perfil). Em `Machinelearning`, `selecao.escolha` informa o modelo e a janela atuais. `selecao.estimativas` compara a estimativa com a referência em 1 e 12 meses. Confira a unidade e o vencimento.
+
+Acesse `Machinelearning.desempenho.indices[id]` na série para consultar um indicador ou no [catálogo](https://indices.jcem.pro/api/v1/constantes.json) para consultar todos os disponíveis. Na versão 1, `n` conta decisões por prazo. Os campos `1` e `12` identificam meses. Uma entrada nula indica ausência de teste. Para cada prazo, leia os seguintes campos.
+
+| Campo | Interpretação |
+|---|---|
+| `acertos` | Previsões com erro absoluto de até 4% do módulo do observado. Zero exige previsão zero. |
+| `aprovado` | Todas as decisões do prazo ficaram na faixa. A taxa de acerto é `acertos / n`. |
+| `mae` | Erro absoluto médio em pontos percentuais. |
+| `ganho` | Redução proporcional do MAE frente à referência. Negativo indica piora. Nulo indica erro zero da referência. |
+
+A `tolerancia` de 0,04 é uma regra deste projeto. Sobre 0,25%, a faixa vai de 0,24% a 0,26%. Os resultados medem a seleção em testes históricos e não garantem previsões futuras. Os diagnósticos de treino e comparação ficam na [validação](tests/selecao.test.ts).
+
+**Migração.** A rota separada de aprendizado foi retirada. Faça um único GET de `/api/v1/series/{id}.json`. Os leitores do histórico podem ignorar a chave nova. Se o seu esquema rejeita campos adicionais, permita `Machinelearning`. Identificação, mês, coleta e controle permanecem na raiz.
 
 ## Arquivos da API v1
 
 | Arquivo | Conteúdo |
 |---|---|
-| [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva os caminhos relativos a partir de `https://indices.jcem.pro/`. Caminho nulo indica que não há arquivo. |
+| [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva `serie` a partir de `https://indices.jcem.pro/`. O fragmento `#/Machinelearning` de `perfil` identifica o bloco da mesma série. Caminho nulo indica que não há arquivo. |
 | [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](RCF/dados.md). |
 | [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | Nove séries com calendário próprio. Para IBC-Br, o inteiro dividido pela escala é um nível. Na PNAD é uma taxa observada. |
 | [Mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json) | 120 meses e dez blocos consecutivos de 12 meses. Recalcule a fração com a escala da própria matriz. Consulte `ordem`, `estado` e as datas do indicador antes das datas gerais. |
-| [Aprendizado do IPCA](https://indices.jcem.pro/api/v1/aprendizado/433.json) | Somente o aprendizado ajusta modelos aos dados anteriores. Todas as 16 séries têm perfis. O campo `o` resume os sete ajustes do consolidado. As outras nove séries têm [perfis individuais](https://indices.jcem.pro/#series), inclusive [TR](https://indices.jcem.pro/api/v1/aprendizado/tr.json), [IBC-Br](https://indices.jcem.pro/api/v1/aprendizado/ibc.json) por variação de nível e [PNAD](https://indices.jcem.pro/api/v1/aprendizado/pnad.json) com erros em pontos percentuais. Os arquivos detalham cortes, erros, aprovação e validade. |
+| [Série do IPCA](https://indices.jcem.pro/api/v1/series/433.json) | As [16 séries](https://indices.jcem.pro/#series) incluem histórico e aprendizado no mesmo JSON. O consolidado mantém os sete perfis resumidos em `o`. No [IBC-Br](https://indices.jcem.pro/api/v1/series/ibc.json), o modelo usa variações do nível. Na [PNAD](https://indices.jcem.pro/api/v1/series/pnad.json), os erros são em pontos percentuais. |
 | [TR anterior](https://indices.jcem.pro/dist/indices.json) | Compatibilidade com o cliente original. Compõe médias de aniversários e inclui o mês corrente. A TR da matriz usa períodos fechados do primeiro dia ao primeiro dia. |
 
 Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.

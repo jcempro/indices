@@ -8,8 +8,8 @@
 <nav aria-label="Principal"><a href="#api">Usar a API</a><a href="#series">Séries</a><a href="#aprendizado">Aprendizado</a><a href="#sobre">Sobre</a><a href="https://github.com/jcempro/indices/tree/dev">GitHub ↗</a><button id="tema" hidden aria-label="Alternar tema">☼</button></nav></header>
 <main><p class="selo">JSON &nbsp; / &nbsp; ATUALIZAÇÃO SEMANAL &nbsp; / &nbsp; IPCA {{corte}}</p>
 <h1>API de indicadores econômicos</h1>
-<p class="intro">O Índices é uma API independente que reúne indicadores em JSON para comparar séries e integrar dados a aplicativos. <strong>A API tradicional</strong> republica o histórico de fontes oficiais e reconhecidas, como o IBGE e o Banco Central. Médias e acumulados calculados só com dados oficiais preservam essa origem, mesmo quando o órgão não publica o cálculo pronto. <strong>A API de aprendizado</strong> gera estimativas próprias, sem caráter oficial e sujeitas a erro.</p>
-<div class="links"><a href="api/v1/constantes.json">Catálogo e fontes ↓</a><a href="api/v1/series/433.json">IPCA observado ↓</a><a href="#api">Como usar a API</a></div>
+<p class="intro">O Índices é uma API independente que reúne indicadores em JSON para comparar séries e integrar dados a aplicativos. Cada série traz <strong>o histórico em <code>a</code></strong>, com dados de fontes oficiais e reconhecidas, como o IBGE e o Banco Central. Médias e acumulados calculados só com dados oficiais preservam essa origem, mesmo quando o órgão não publica o cálculo pronto. O bloco <strong><code>Machinelearning</code></strong> reúne estimativas próprias, sem caráter oficial e sujeitas a erro.</p>
+<div class="links"><a href="api/v1/constantes.json">Catálogo e fontes ↓</a><a href="api/v1/series/433.json">IPCA em JSON ↓</a><a href="#api">Como usar a API</a></div>
 <section id="origem"><h2>O que cada valor representa</h2>
 {{origem}}
 <p><strong>O IBGE divulga as taxas mensais. O Índices calcula a média.</strong> Você pode comprová-la com os dados oficiais e a fórmula. Usar essa mesma média para prever o mês seguinte já é uma hipótese. Repetir o cálculo reproduz a estimativa, mas não prova que ela se realizará.</p></section>
@@ -18,16 +18,16 @@
 <div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div></section>
 <section id="aprendizado"><h2>Aprendizado e desempenho</h2>
 {{desempenho}}
-<p><a href="#usar-perfil">Como interpretar e usar o perfil</a></p></section>
+<p><a href="#usar-perfil">Como ler Machinelearning no JSON da série</a></p></section>
 <section id="series"><h2>Séries históricas</h2>
-<p>O nome abre a série em JSON. <strong>Fonte</strong> leva à consulta no Banco Central ou às lâminas da CVM. Os números da tabela são históricos. O link <strong>Aprendizado</strong> abre as estimativas e os testes em um arquivo separado.</p>
+<p>O nome abre um único JSON com as observações em <code>a</code> e as estimativas e testes em <code>Machinelearning</code>. Os valores desta tabela são históricos. <strong>Fonte</strong> leva ao Banco Central ou às lâminas da CVM.</p>
 <p id="leitura">Compare a variação mensal e o acumulado de 12 meses. Para a PNAD, leia a taxa observada e a média de 12 meses. Para o IBC-Br, leia a variação do nível sem ajuste sazonal.</p>
-<table aria-label="Séries históricas" aria-describedby="leitura"><thead><tr><th scope="col">Indicador</th><th scope="col">Mês</th><th scope="col">No mês</th><th scope="col">12 meses</th><th scope="col">Recursos</th></tr></thead><tbody>{{linhas}}</tbody></table>
+<table aria-label="Séries históricas" aria-describedby="leitura"><thead><tr><th scope="col">Indicador · JSON</th><th scope="col">Mês</th><th scope="col">No mês</th><th scope="col">12 meses</th><th scope="col">Origem</th></tr></thead><tbody>{{linhas}}</tbody></table>
 <p class="nota">{{faltantes}}A <a href="dist/indices.json">TR da API anterior</a> compõe médias dos aniversários de 12 meses, incluindo o mês em curso. Na matriz, a TR usa apenas períodos fechados de primeiro a primeiro.</p></section>
 <section id="api"><h2>Como usar a API</h2>
 <p>Faça um GET por HTTPS, sem chave. Cada URL entrega um arquivo já preparado. A consulta não aciona a fonte nem recalcula o índice. A rotina semanal verifica novas publicações. Os dados são mensais e podem chegar com atraso. Se uma coleta falhar, a série preservada mantém sua data.</p>
-<h3 id="conferir">API tradicional · histórico sem inferência</h3>
-<p><strong>Para obter só as observações</strong>, use <code>/api/v1/series/{id}.json</code>. O campo <code>a</code> contém os valores da fonte na escala indicada. O aprendizado não altera esses valores nem preenche meses ausentes. Para conferir, compare a mesma competência, unidade e série no link <strong>Fonte</strong> da <a href="#series">tabela</a>.</p>
+<h3 id="conferir">Histórico sem inferência</h3>
+<p><strong>Um GET por indicador.</strong> Em <code>/api/v1/series/{id}.json</code>, leia <code>a</code> e <code>escala</code> para calcular o histórico. Se quiser apenas os dados observados, ignore <code>Machinelearning</code>. O aprendizado não altera esses valores nem preenche meses ausentes. Para conferir, compare a mesma competência, unidade e série no link <strong>Fonte</strong> da <a href="#series">tabela</a>.</p>
 <p><strong>Para conferir a média do IPCA</strong>, some os últimos 12 inteiros de <code>a</code>, divida por 12 e pela escala. O resultado em fração, arredondado a 12 casas decimais, corresponde a <code>d["433"].j[12][2]</code> no consolidado da mesma coleta. Para o acumulado, multiplique os 12 fatores mensais (1 + taxa em fração) e subtraia 1.</p>
 <p><strong>Métricas históricas de origem oficial.</strong> Quando todas as observações vêm de uma fonte oficial, a média, a mediana, o acumulado, a variância e o desvio padrão derivam diretamente desses dados. A fórmula e o período determinam cada resultado, sem treino nem inferência. A API faz o cálculo mesmo que a instituição divulgue apenas as observações.</p>
 <p>Ao comparar resultados, confira a escala, o arredondamento e eventuais revisões da fonte. Erros de coleta ou implementação também podem gerar divergências. Nas bolsas, os retornos vêm de declarações de fundos em lâminas arquivadas na CVM. A procedência dessas declarações é diferente da de uma série apurada pelo próprio órgão.</p>
@@ -44,9 +44,9 @@ const soma = a.slice(-12).reduce((total, valor) =&gt; total + valor, 0)
 const media = soma / (12 * escala)
 console.log(m, (100 * a.at(-1) / escala).toFixed(2) + '%')
 console.log('Média mensal', (100 * media).toFixed(4) + '%')</code></pre>
-<p><strong>Quais arquivos incluem aprendizado?</strong> Em <a href="indicadores.json">indicadores.json</a>, <code>d</code> e <code>b</code> contêm observações (<code>a</code>) e resumos históricos (<code>j</code>). O campo <code>s</code> usa uma regra própria de composição, sem treino. Somente <code>o</code> contém perfis aprendidos. Para consumir o histórico em lote, leia <code>d</code> e <code>b</code> e complete com <code>complementos.json</code>. As matrizes <code>mensal.json</code> e <code>anual.json</code> também independem dos modelos.</p>
+<p><strong>Como ler os arquivos em lote?</strong> Em <a href="indicadores.json">indicadores.json</a>, <code>d</code> e <code>b</code> contêm observações (<code>a</code>) e resumos históricos (<code>j</code>). O campo <code>s</code> usa uma regra própria de composição, sem treino. Somente <code>o</code> contém perfis aprendidos. Para consumir o histórico em lote, leia <code>d</code> e <code>b</code> e complete com <code>complementos.json</code>. As matrizes <code>mensal.json</code> e <code>anual.json</code> também independem dos modelos.</p>
 <details><summary>Catálogo, observações e validade</summary>
-<p>No <a href="api/v1/constantes.json">catálogo</a>, encontre o <code>id</code> em <code>catalogo</code>. <code>produtor</code> identifica quem apura o indicador, <code>canal</code> quem o distribui e <code>fonte</code> a consulta de origem. <code>sgs</code> é o código no Banco Central. <code>disponivel</code> e <code>aprendizado</code> informam quais recursos existem. Resolva <code>serie</code> e <code>perfil</code> a partir da raiz. Um caminho nulo indica recurso ausente.</p>
+<p>No <a href="api/v1/constantes.json">catálogo</a>, encontre o <code>id</code> em <code>catalogo</code>. <code>produtor</code> identifica quem apura o indicador, <code>canal</code> quem o distribui e <code>fonte</code> a consulta de origem. <code>sgs</code> é o código no Banco Central. <code>disponivel</code> e <code>aprendizado</code> informam quais recursos existem. Resolva <code>serie</code> a partir da raiz do site. O campo <code>perfil</code> aponta para o mesmo arquivo com o fragmento <code>#/Machinelearning</code>. Ele identifica o bloco no JSON. Não é preciso fazer uma segunda consulta. Um caminho nulo indica recurso ausente.</p>
 <p>Em <code>series/{id}.json</code>, <code>a</code> contém inteiros mensais do mais antigo ao mais recente. <code>m</code> é o último mês fechado informado (AAAA-MM). <code>t</code> registra a coleta em milissegundos Unix. A idade precisa ser não negativa e menor que <code>validadeMs</code> do catálogo (30 dias). Zero é um valor válido. Confira <code>versao</code>, <code>id</code> e <code>controle</code> antes de combinar arquivos.</p>
 <p>Divida por <code>escala</code>. Na PNAD, cada taxa se refere ao trimestre móvel encerrado no mês. No IBC-Br, divida o nível pelo anterior e subtraia 1 para calcular a variação. Para 120 variações são necessários 121 níveis.</p></details>
 <details><summary>Matrizes mensais e anuais</summary>
@@ -56,40 +56,44 @@ console.log('Média mensal', (100 * media).toFixed(4) + '%')</code></pre>
 <p>Em <code>indicadores.json</code>, <code>v</code> é a versão, <code>d</code> agrupa os quatro códigos SGS e <code>b</code> reúne as bolsas. As demais séries estão em <code>complementos.json</code>, na chave <code>series</code>. O campo <code>h</code> permite conferir a integridade do arquivo. Ele não atesta a exatidão da fonte. É o SHA-256 hexadecimal do JSON compacto em UTF-8 sem o próprio campo. Ele coincide com <code>controle</code> nos arquivos individuais da mesma base.</p>
 <p>Em cada série do consolidado, <code>j[12]</code>, <code>j[36]</code>, <code>j[60]</code> e <code>j[120]</code> trazem, em ordem, taxas equivalentes mensal e anual, média e mediana mensais, acumulado recente de 12 meses, diferença para os 12 anteriores (nula sem cobertura), perda anual de poder de compra, repetição da equivalente mensal e equivalente mensal dos 12 recentes.</p>
 <p><code>s</code> combina IPCA e um adicional de 45% da Selic anual equivalente, truncado em passos de 25 pontos-base. O par informa o adicional em pontos-base e a taxa mensal composta em fração. <code>r</code> e <code>p</code> reservam referência e câmbio, ausentes quando nulos. <code>o</code> preserva os perfis gerais por código e janela. <a href="https://github.com/jcempro/indices/blob/dev/RCF/dados.md">Contrato dos dados</a>.</p></details>
-<h3 id="usar-perfil">API de aprendizado · estimativas experimentais</h3>
-<p>Em <code>/api/v1/aprendizado/{id}.json</code>, <code>selecao.estimativas</code> traz projeções. Tanto <code>valor</code> quanto <code>base</code> podem errar, mesmo quando a referência vence. Os testes medem erros passados. Para registrar o valor efetivo, aguarde a divulgação e consulte <code>series/{id}.json</code>.</p>
-<p>Use <code>selecao.escolha</code> para identificar o modelo e o limite de meses da janela atual. Em <code>estimativas</code>, <code>valor</code> é a estimativa para os próximos <code>prazo</code> meses após <code>m</code> e <code>base</code> é a referência no mesmo prazo. São retornos acumulados em fração ou, na PNAD, taxa média em %. Confira <code>selecao.unidade</code> antes de converter.</p>
-<p>Exemplo com a <a href="api/v1/series/195.json">série da poupança</a> e seu <a href="api/v1/aprendizado/195.json">perfil</a>. O código verifica se ambos vêm da mesma coleta e lê a estimativa de 12 meses. <code>vence</code> é o instante de expiração em milissegundos Unix.</p>
-<pre><code>const raiz = 'https://indices.jcem.pro/api/v1/'
-async function ler(caminho) {
-  const r = await fetch(raiz + caminho)
-  if (!r.ok) throw Error('Recurso indisponível')
-  return r.json()
-}
-const [serie, perfil] = await Promise.all([
-  ler('series/195.json'), ler('aprendizado/195.json')
-])
+<h3 id="usar-perfil">Machinelearning · estimativas experimentais</h3>
+<p>O bloco <code>Machinelearning</code> usa a mesma coleta, o mesmo mês <code>m</code> e o mesmo <code>controle</code> da série. A grafia da chave importa. Em <code>Machinelearning.selecao</code>, <code>escolha</code> identifica o modelo e a janela. <code>estimativas</code> traz projeções para os próximos 1 e 12 meses após <code>m</code>.</p>
+<p>Em cada estimativa, <code>prazo</code> conta meses, <code>valor</code> é a projeção escolhida e <code>base</code> é a referência. Ambas podem errar. São retornos acumulados em fração ou, para a PNAD, taxas médias em %. Para obter o valor observado, aguarde a divulgação e consulte <code>a</code>.</p>
+<p>Este exemplo lê a <a href="api/v1/series/195.json">poupança</a> uma vez. Ele verifica a validade do aprendizado em milissegundos Unix e exibe a projeção de 12 meses. A última linha mostra os acertos, os erros e a aprovação para esse prazo.</p>
+<pre><code>const r = await fetch('https://indices.jcem.pro/api/v1/series/195.json')
+if (!r.ok) throw Error('Série indisponível')
+const { versao, id, t, Machinelearning: perfil } = await r.json()
 const agora = Date.now()
-if (perfil.id !== serie.id || perfil.controle !== serie.controle ||
-    perfil.m !== serie.m || perfil.t !== serie.t ||
-    agora &lt; perfil.t || agora &gt;= perfil.vence ||
+if (versao !== 1 || id !== '195' || !Number.isFinite(t) ||
+    !Number.isFinite(perfil?.vence) || agora &lt; t || agora &gt;= perfil.vence ||
     perfil.selecao?.versao !== 1) throw Error('Confira a edição')
 const { escolha, estimativas, unidade } = perfil.selecao
 const ano = estimativas.find(e =&gt; e.prazo === 12)
 const fator = unidade === 'fração' ? 100 : 1
-console.log(escolha.modelo, (ano.valor * fator).toFixed(2) + '%')</code></pre>
-<details><summary>Como a API escolhe o modelo</summary>
-<p>A cada atualização, comparamos janelas de até 12, 36, 60 e 120 meses. A <code>referencia</code> usa a média dos logaritmos de 1 + taxa, convertida de volta ao fim do prazo. Na PNAD, usamos a média aritmética sem capitalizar. O modelo <code>geral</code> estima quanto do desvio recente tende a persistir e reduz o ajuste ao longo do prazo.</p>
-<p>Em <code>selecao</code>, <code>referencia</code> identifica a melhor janela sem ajuste e <code>escolha</code> traz <code>modelo</code> e <code>janela</code> em meses. O campo <code>especialista</code> indica a alternativa testada. Para juros, poupança e TR, <code>recente</code> reduz pela metade o peso das observações a cada três meses. Para preços, PNAD e IBC-Br, <code>sazonal</code> combina em partes iguais a média histórica e a do mesmo mês do ano. Para bolsas, <code>atenuado</code> aproxima a média de zero quando há muito ruído.</p>
-<p><code>selecao.cortes</code> conta as datas usadas na escolha, com pelo menos 60 meses prévios e 12 seguintes observados. Usamos as últimas 36 datas completas. Com menos de 12, mantemos a referência de 12 meses e <code>comparacao</code> fica vazia.</p>
-<p>Em <code>comparacao</code>, <code>mae</code> informa os erros médios absolutos em 1 e 12 meses, nessa ordem. O <code>escore</code> é a média dos dois erros divididos pela média das referências de cada prazo. Se o divisor for zero, usamos 1. Entre opções com <code>apto</code> verdadeiro, vence o menor escore. Em ambas as comparações aplicamos os critérios de viés e excessos descritos abaixo. A melhor referência compete com os ajustes que superaram tanto essa referência quanto a da própria janela nos dois prazos. Empates favorecem a referência, depois o geral e a janela menor.</p></details>
-<details><summary>Como conferir ganhos e perdas no histórico</summary>
-<p><code>selecao.teste</code> refaz as decisões em até 24 datas mensais, de <code>inicio</code> a <code>fim</code>. Cada data indica o último mês de dados usado para estimar os próximos 1 e 12 meses. Só resultados já encerrados entram na escolha. Sem avaliações possíveis, o campo é nulo.</p>
-<p>Em <code>teste.erros</code>, compare <code>base</code> e <code>regra</code> no mesmo <code>prazo</code>. <code>menor</code>, <code>igual</code> e <code>maior</code> contam quantas vezes o erro absoluto da regra ficou abaixo, igual ou acima do da referência. A soma é <code>teste.cortes</code>.</p>
-<p>O erro é estimativa menos observado. Cada vetor segue <code>medidas</code> em ordem. MAE é a média dos erros absolutos. Excessos contam erros positivos. Excesso médio considera zero nos demais casos. Viés é a média dos erros com sinal. Mínimo e máximo mostram os extremos. Exceto contagens, os erros são frações (multiplique por 100 para pontos percentuais) ou, na PNAD, já estão em pontos percentuais.</p></details>
-<details><summary>Parâmetros do modelo geral e compatibilidade</summary>
-<p><code>metodo</code> descreve o treino geral. Em <code>janelas[36]</code>, por exemplo, <code>perfil</code> contém, em ordem, desvio padrão após limitar extremos, desvio absoluto mediano (MAD) original, persistência entre −1 e 1 e sinal inicial. A persistência é adimensional. Os outros parâmetros usam log-retornos ou pontos percentuais na PNAD. O sinal compara os três últimos meses à média da janela e decai pela persistência a cada passo.</p>
-<p>O limite em torno da mediana é <code>limiteMad × MAD / normal</code> (3,5 e 0,6745). <code>minCortes</code> e <code>maxCortes</code> delimitam a avaliação. <code>erros</code> compara <code>candidato</code> e <code>base</code> da mesma janela. Para obter <code>aprovado</code>, o ajuste precisa reduzir o MAE nos dois prazos, apresentar erros de ambos os sinais e não aumentar o viés absoluto, a contagem de excessos nem o excesso médio. Se reprovado, o sinal é zero. Esta avaliação por janela preserva o método anterior. Para a escolha entre modelos, consulte <code>selecao</code>. <a href="https://github.com/jcempro/indices/blob/dev/RCF/estudos.md">Métodos e critérios</a>.</p></details>
+console.log(escolha.modelo, (ano.valor * fator).toFixed(2) + '%')
+const d = perfil.desempenho
+if (d?.versao !== 1) throw Error('Versão de desempenho desconhecida')
+const resultado = d.indices[id]
+if (resultado) {
+  const { acertos, aprovado } = resultado[12]
+  console.log(acertos, resultado.n - acertos, aprovado)
+} else console.log('Sem teste disponível')</code></pre>
+<h3 id="desempenho">Como avaliar uma estimativa</h3>
+<p>Leia <code>Machinelearning.desempenho.indices[id]</code> na <a href="api/v1/series/195.json">série individual</a> ou no <a href="api/v1/constantes.json">catálogo com todos os indicadores</a>. O formato é o mesmo. Confira <code>versao</code> (1) e escolha o prazo <code>1</code> ou <code>12</code> em meses. A entrada do indicador é nula se faltarem testes.</p>
+<p><strong>Um acerto admite até 4% de erro relativo.</strong> Para um valor observado de 0,50%, a faixa aceita vai de 0,48% a 0,52%, inclusive. Comparamos antes de arredondar, usando o módulo do observado. Se o observado for zero, só a previsão zero acerta.</p>
+<p>O Índices adota <code>tolerancia</code> de 0,04. Em uma taxa de 0,25%, isso permite uma diferença de 0,01 ponto percentual, a menor variação visível na tabela. Perto de zero, a faixa fica muito estreita. Consulte também o erro absoluto médio.</p>
+<ul>
+<li><code>n</code> conta as decisões testadas por prazo. Divida <code>acertos</code> por <code>n</code> para obter a taxa histórica de acerto. O número de erros é <code>n − acertos</code>.</li>
+<li><code>aprovado</code> é verdadeiro quando todas as decisões avaliadas naquele prazo ficaram dentro da tolerância.</li>
+<li><code>mae</code> é o erro absoluto médio em pontos percentuais (<code>pp</code>), inclusive na PNAD. Quanto menor, melhor.</li>
+<li><code>ganho</code> é a redução relativa do MAE frente à referência. Um ganho de 0,20 indica erro médio 20% menor. Zero indica empate, valor negativo indica piora e <code>null</code> indica MAE da referência igual a zero.</li>
+</ul>
+<p>A aprovação descreve a regra aplicada nas decisões passadas. A escolha atual pode ser diferente. Confira a quantidade de testes antes de usar o resultado. A taxa histórica não garante a próxima previsão.</p>
+<details><summary>Como a API escolhe e testa o modelo</summary>
+<p>A cada atualização, comparamos janelas de até 12, 36, 60 e 120 meses. Em <code>selecao</code>, <code>referencia</code> indica a melhor janela sem ajuste e <code>escolha</code> contém <code>modelo</code> e <code>janela</code>. A referência usa a média dos logaritmos de 1 + taxa, convertida de volta ao fim do prazo. Na PNAD, usamos a média aritmética sem capitalizar.</p>
+<p>O modelo <code>geral</code> estima a persistência do desvio recente. Para juros e poupança, <code>recente</code> reduz pela metade o peso das observações a cada três meses. Para preços, PNAD e IBC-Br, <code>sazonal</code> combina em partes iguais a média histórica e a do mesmo mês do ano. Para bolsas, <code>atenuado</code> aproxima a média de zero quando há muito ruído.</p>
+<p>O ajuste precisa reduzir o MAE em ambos os prazos sem aumentar o viés absoluto, a contagem ou a média dos excessos. Empates favorecem a referência. A seleção usa até 36 datas completas com pelo menos 60 meses prévios e 12 seguintes observados. Com menos de 12 datas, prevalece a referência de 12 meses.</p>
+<p>Para medir os resultados, repetimos a escolha em até 24 datas usando somente resultados já encerrados em cada decisão. A tolerância de 4% serve para avaliar o que foi escolhido. Os <a href="https://github.com/jcempro/indices/blob/dev/RCF/estudos.md">critérios de seleção</a> e os <a href="https://github.com/jcempro/indices/blob/dev/tests/selecao.test.ts">testes reproduzíveis</a> detalham o método.</p></details>
 <details><summary>Fontes e limites de uso</summary><p><a href="https://dadosabertos.bcb.gov.br/">BCB · SGS</a> distribui as séries de preços, juros, poupança (dia 1º), atividade e desemprego. O <a href="https://sidra.ibge.gov.br/tabela/1737">IBGE</a> apura IPCA, IPCA-15, INPC e PNAD. A FGV apura IGP-M, IGP-DI e INCC-M. O IPC-Fipe cobre São Paulo. O BCB publica a TR, a Selic e o IBC-Br. A taxa DI vem da B3. Retornos de índices em reais declarados nas <a href="https://dados.cvm.gov.br/dataset/fi-doc-lamina">lâminas da CVM</a>, sob <a href="https://opendatacommons.org/licenses/odbl/1-0/">ODbL</a>. O S&amp;P 500 BRL já incorpora câmbio. O tratamento de proventos nessa variante não é discriminado. Nenhum dividendo extra é somado. O histórico inicial do consolidado veio do <a href="https://livra.me/indicadores.json">controle do Livra.me</a> e foi <a href="https://github.com/jcempro/indices/blob/dev/operacao/evidencias.md">conferido com as fontes</a>.</p></details></section>
 <section id="sobre"><h2>Sobre o Índices</h2>
 <article class="certificacao" aria-labelledby="titulo-cpa">

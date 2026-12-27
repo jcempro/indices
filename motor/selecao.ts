@@ -27,7 +27,25 @@ type Modelo =
 	| 'geral'
 	| ReturnType<typeof especialidade>;
 type Opcao = { modelo: Modelo; janela: number };
-type Corte = { fim: number; erros: number[][] };
+type Corte = {
+	fim: number;
+	observado: number[];
+	previsoes: number[][];
+	erros: number[][];
+};
+export const tolerancia = 0.04;
+export function acertou(previsto: number, observado: number) {
+	exigir(
+		Number.isFinite(previsto) && Number.isFinite(observado),
+		'Previsão ou observação inválida',
+	);
+	if (observado === 0) return previsto === 0;
+	// Absorver apenas o ruído de ponto flutuante nas bordas inclusivas.
+	return (
+		Math.abs(previsto - observado) <=
+		Math.abs(observado) * (tolerancia + 2 * Number.EPSILON)
+	);
+}
 
 // Somente dados anteriores à origem. A escala da PNAD aqui é percentual.
 function prever(
@@ -135,10 +153,11 @@ export function selecionar(
 				media(x.slice(i, i + p))
 			:	Math.expm1(soma(x.slice(i, i + p))),
 		);
-		const erros = opcoes.map((o) =>
-			prever(o, passado, nivel).map((v, p) => v - observado[p]),
+		const previsoes = opcoes.map((o) => prever(o, passado, nivel));
+		const erros = previsoes.map((linha) =>
+			linha.map((v, p) => v - observado[p]),
 		);
-		cortes.push({ fim: i + horizonte, erros });
+		cortes.push({ fim: i + horizonte, observado, previsoes, erros });
 	}
 	// Para decidir em i, até o último alvo de 12 meses precisa estar encerrado.
 	const ensaios = cortes.slice(-testes).flatMap((c) => {
@@ -152,6 +171,9 @@ export function selecionar(
 				i: c.fim - horizonte,
 				base: c.erros[referencia],
 				regra: c.erros[escolha],
+				acertos: c.previsoes[escolha].map((v, p) =>
+					acertou(v, c.observado[p]),
+				),
 			},
 		];
 	});
@@ -173,6 +195,7 @@ export function selecionar(
 						prazo,
 						base: metricas(base),
 						regra: metricas(regra),
+						acertos: ensaios.filter((c) => c.acertos[p]).length,
 						menor: diferencas.filter((d) => d < 0).length,
 						igual: diferencas.filter((d) => d === 0).length,
 						maior: diferencas.filter((d) => d > 0).length,
