@@ -1,0 +1,1 @@
+Quanto ao estudo. Em caso de técnicas que utilizem ou se baseiem em artigos academicos, se forem aplicados, então, deixe-os referenciados como fonte no site publico, mas de forma retrátil para não ocupar espaços automaticamente.

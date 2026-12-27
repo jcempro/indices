@@ -29,3 +29,5 @@ Adendos 19–20, usuário, 27/12/2026, SHA-256 9163c6bb6c94d74ca901affc834aef668
 Adendo 21, usuário, 27/12/2026, SHA-256 c3ba7a35936d903cf82c8b0f9592e5deda5272273d39ea58581c0a34013bbece. FT-002 e FT-001 adotam 4% relativos e justificam tecnicamente a alteração em comparação pareada com 2%.
 
 Adendo 22, usuário, 27/12/2026, SHA-256 5465da787e71d69a4389a89fd63926b932a2c060228165cbbec4ca535dca78ce. FT-002 e FT-001 completam Sobre conforme a referência do adendo 10. Verificar autoria, licença, terceiros, links, uso sem scripts e conservação da API.
+
+Adendos 23–24, usuário, 27/12/2026, SHA-256 fe4f937aea1510e409d67d386e8db279a0964499fd1d25049a1f58180028d26b e 094511c4ec294a9fa89dbe6439b3e927ef0994a944f019b36d65d8033a927d23. FT-002 define o estudo e a separação da produção. FT-001 confronta métodos, custos, limites e fontes com resultados nas séries e referencia a aplicação no estudo em seção recolhida.

@@ -1,0 +1,1 @@
+Depois que concluir. Investigue e pesquise, em especial em artigos acadêmicos métodos, algoritmos ou formas diferentes que podem ser aplicadas, em especial em situações parecidas. Faça um estudo, identifique pontos positivo e negativos, eficiência, confiabilidade dos artigos e dos métodos e algoritmos e proponha uma solução que resolva o problema do aprendizado.
