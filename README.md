@@ -1,15 +1,55 @@
 <!-- AI-PROCESSED -->
-# Índices econômicos
+# Índices · API estática de indicadores econômicos
 
-[Evidências de publicação](operacao/evidencias.md) · [Operação do Pages](operacao/README.md) · [Implementações em andamento](IMPLEMENTACOES.md) · [Contratos e critérios de aceite](RCF.md) · [Repositório](https://github.com/jcempro/indices)
+[![Testes de dev](https://img.shields.io/github/actions/workflow/status/jcempro/indices/run-node-cron.yml?branch=dev&event=push&label=testes)](https://github.com/jcempro/indices/actions/workflows/run-node-cron.yml?query=branch%3Adev+event%3Apush)
+[![Atualização semanal](https://img.shields.io/github/actions/workflow/status/jcempro/indices/run-node-cron.yml?branch=main&event=schedule&label=atualiza%C3%A7%C3%A3o%20semanal)](https://github.com/jcempro/indices/actions/workflows/run-node-cron.yml?query=branch%3Amain+event%3Aschedule)
+[![Linguagem principal TypeScript](https://img.shields.io/badge/linguagem-TypeScript-3178c6?logo=typescript&logoColor=white)](https://github.com/jcempro/indices/tree/dev/motor)
+[![Node.js 24 ou superior](https://img.shields.io/badge/Node.js-24%2B-43853d?logo=nodedotjs&logoColor=white)](https://nodejs.org/)
+[![Licença MPL 2.0](https://img.shields.io/badge/licen%C3%A7a-MPL%202.0-blue)](LICENSE)
 
-A API anterior atende [TR](https://indices.jcem.pro/dist/indices.json). O [laboratório](https://indices.jcem.pro/) reúne 16 indicadores e oferece [consolidado](https://indices.jcem.pro/indicadores.json), [matriz mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json). O IFIX e a migração do consumidor dependem de provas adicionais. Não há release do produto.
+A API distribui dados econômicos em **JSON compacto, com atualização semanal**. Ela não cria nem calcula os índices. Reúne observações de instituições oficiais ou reconhecidas, verifica o histórico e prepara estatísticas. O [site](https://indices.jcem.pro/) documenta a API e demonstra como explorar os dados com gráficos e tabelas.
+
+[Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](operacao/README.md)
+
+## Como funciona
+
+**Estática** significa que cada endereço entrega um arquivo pronto por HTTPS, sem chave. Um GET não consulta o provedor nem executa o modelo. O [GitHub Actions](https://github.com/jcempro/indices/actions/workflows/run-node-cron.yml) agenda a verificação às quintas-feiras, às 10h UTC. O GitHub Pages serve a revisão aprovada de main. As competências são mensais e podem variar por série. A rotina preserva a última coleta válida em falha parcial. Uma falha total bloqueia a promoção.
+
+## Início rápido
+
+Para economizar tráfego, baixe apenas a série de interesse. Este exemplo usa o [IPCA](https://indices.jcem.pro/api/v1/series/433.json), em JavaScript com suporte a `await`.
+
+```js
+const r = await fetch('https://indices.jcem.pro/api/v1/series/433.json')
+if (!r.ok) throw Error('IPCA indisponível')
+const { m, t, a, escala } = await r.json()
+const idade = Date.now() - t
+if (idade < 0 || idade >= 30 * 86400000) throw Error('Confira a coleta')
+console.log(m, (100 * a.at(-1) / escala).toFixed(2) + '%')
+```
+
+## Arquivos da API v1
+
+| Arquivo | Conteúdo |
+|---|---|
+| [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva os caminhos relativos a partir de `https://indices.jcem.pro/`. Caminho nulo indica que não há arquivo. |
+| [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](RCF/dados.md). |
+| [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | Nove séries com calendário próprio. Para IBC-Br, o inteiro dividido pela escala é um nível. Na PNAD é uma taxa observada. |
+| [Mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json) | 120 meses e dez blocos consecutivos de 12 meses. Recalcule a fração com a escala da própria matriz. Consulte `ordem`, `estado` e as datas do indicador antes das datas gerais. |
+| [Aprendizado do IPCA](https://indices.jcem.pro/api/v1/aprendizado/433.json) | Somente o aprendizado ajusta modelos aos dados anteriores. Todas as 16 séries têm perfis. O campo `o` resume os sete ajustes do consolidado. As outras nove séries têm [perfis individuais](https://indices.jcem.pro/#series), inclusive [TR](https://indices.jcem.pro/api/v1/aprendizado/tr.json), [IBC-Br](https://indices.jcem.pro/api/v1/aprendizado/ibc.json) por variação de nível e [PNAD](https://indices.jcem.pro/api/v1/aprendizado/pnad.json) com erros em pontos percentuais. Os arquivos detalham cortes, erros, aprovação e validade. |
+| [TR anterior](https://indices.jcem.pro/dist/indices.json) | Compatibilidade com o cliente original. Compõe médias de aniversários e inclui o mês corrente. A TR da matriz usa períodos fechados do primeiro dia ao primeiro dia. |
+
+Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
 
 ## Verificar localmente
 
-Use Node 24+, Git e npm. Para renovar bolsas use também Python 3.10+ com biblioteca padrão. Instale as dependências de desenvolvimento com `npm install` e execute na raiz do projeto.
+O código e os testes ficam em [dev](https://github.com/jcempro/indices/tree/dev). A branch main contém os arquivos públicos do Pages. Para reproduzir o ambiente da CI use um clone novo, Node.js 24+, npm e Git. A coleta das bolsas também requer Python 3.10+ com biblioteca padrão.
 
 ```sh
+git clone --branch dev https://github.com/jcempro/indices.git
+cd indices
+node -e "require('node:fs').copyFileSync('operacao/dependencias.json', 'package-lock.json')"
+npm ci --ignore-scripts
 npm run check
 npm run api:check
 npm run build:site -- __tmp__preview origin/main
@@ -40,4 +80,16 @@ No corte de novembro de 2026, em 12 meses, o candidato ficou abaixo da perda do 
 
 ## Fontes e limites
 
-O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou a série, conforme [registro de origem](dados/origem.json). Foram recalculados resumos, perfis e composições. A conferência incremental cobre as últimas competências do [BCB](https://dadosabertos.bcb.gov.br/), o [IPCA do IBGE](https://sidra.ibge.gov.br/tabela/1737) e retornos de referência das [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). A auditoria de todas as competências do consolidado está registrada nas evidências de publicação. O consolidado não contém cadastros de fundos. IFIX permanece identificado como indisponível nos modelos da [issue 1](https://github.com/jcempro/indices/issues/1).
+O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](dados/origem.json). A [auditoria](operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
+
+- O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](config/complementos.json).
+- Ibovespa, IDIV e S&P 500 em reais são retornos de referência declarados nas [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O arquivo exclui cadastros e cotas de fundos. A variante em reais já inclui câmbio e não discrimina dividendos. Nenhum provento é somado à parte.
+- O [IFIX da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm) permanece indisponível nas matrizes da [issue 1](https://github.com/jcempro/indices/issues/1) até comprovar histórico e direitos de distribuição. Há 16 séries disponíveis. A migração do consumidor exige validação própria.
+
+## Contribuir
+
+Consulte os [contratos](RCF.md), as [implementações em andamento](IMPLEMENTACOES.md) e as [evidências de validação](operacao/evidencias.md). Em um relato de inconsistência, inclua a URL, a competência, a fonte e o valor esperado. Para mudanças no código, informe os testes executados e preserve os clientes da API anterior.
+
+## Projeto e licença
+
+[JeanCarloEM](https://github.com/JeanCarloEM) · [Código](https://github.com/jcempro/indices/tree/dev) · [Issues](https://github.com/jcempro/indices/issues) · [MPL 2.0](LICENSE) para o código. A distribuição do produto ocorre pelo Pages, sem release de pacote. Veja a [avaliação dos componentes e contratos](operacao/alternativas.md).

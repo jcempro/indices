@@ -149,12 +149,26 @@ const workflow = '.github/workflows/run-node-cron.yml';
 entradas.set(workflow, executar(['show', fonte + ':' + workflow]));
 entradas.set('.github/source-revision', Buffer.from(fonte + '\n'));
 entradas.set('LICENSE', anterior('LICENSE'));
+// O Pages não contém a árvore de desenvolvimento. Fixar os links na fonte aprovada.
+const repositorio = 'https://github.com/jcempro/indices';
+const readme = executar(['show', fonte + ':README.md'])
+	.toString()
+	.replace(/\]\(([a-zA-Z0-9._/-]+)\)/g, (link, arquivo: string) => {
+		if (arquivo === 'LICENSE') return link;
+		git('cat-file', '-e', fonte + ':' + arquivo);
+		return (
+			'](' + repositorio + '/blob/' + fonte + '/' + arquivo + ')'
+		);
+	});
 entradas.set(
 	'README.md',
 	Buffer.from(
-		'# API estática de indicadores econômicos\n\nArquivos JSON compactos, atualizados semanalmente a partir de fontes oficiais e reconhecidas. Os provedores apuram os índices. Esta API consolida os dados e prepara estatísticas. Só o aprendizado ajusta modelos ao histórico.\n\n[Catálogo e fontes](https://indices.jcem.pro/api/v1/constantes.json) · [IPCA mensal](https://indices.jcem.pro/api/v1/series/433.json) · [Documentação e demonstração](https://indices.jcem.pro/) · [Código, contratos e testes](https://github.com/jcempro/indices/tree/' +
+		readme +
+			'\n[Revisão publicada](' +
+			repositorio +
+			'/tree/' +
 			fonte +
-			') · [Desenvolvimento](https://github.com/jcempro/indices/tree/dev)\n\nEsta branch contém a publicação verificada do GitHub Pages.\n',
+			')\n',
 	),
 );
 git('read-tree', '--empty');
