@@ -12,6 +12,8 @@ Manter as sete séries do corte v1 sem ampliar d. Integrar as demais nos modelos
 
 ## I1–7 e I12–17 · obtenção
 
+Para a [investigação do IFIX](../.ia.rules/state/requests/FT-001/adendo-06.md), distinguir indício de identificação e série homologada. Na pesquisa ampliada da CVM, contar referências nas 120 competências encerradas no corte da matriz, sem guardar identificadores de fundos. Arquivo ausente ou ilegível invalida a conclusão de ausência. Nomes semelhantes exigem revisão humana. Exigir retorno total em reais, 120 retornos mensais ou 121 fechamentos consecutivos, fonte e redistribuição verificadas antes da primeira inclusão. Exercitar a cobertura e o aprendizado em teste isolado sem publicar amostras sintéticas.
+
 Adaptador versionado declara HTTPS, provedor, parâmetros, calendário, unidade, moeda, limites, licença e revisão. Hoje a coleta de origem é do produtor. Leituras concorrentes equivalentes compartilham resultado por origem, consulta, série, janela, frequência, unidade e versão. Rejeitar redirecionamento, resposta excessiva, código ou tipo inválido, prazo excedido, competência aberta em São Paulo, ordem inválida, duplicata, lacuna ou perda de precisão. Até duas retentativas transitórias espaçadas respeitando Retry-After. Conservar a evidência datada e tentar alternativa somente sob mesma metodologia homologada.
 
 | Identificador | Regra e prova |
