@@ -9,7 +9,7 @@
 
 A API distribui dados econômicos em **JSON compacto, com atualização semanal**. Ela não cria nem calcula os índices. Reúne observações de instituições oficiais ou reconhecidas, verifica o histórico e prepara estatísticas. O [site](https://indices.jcem.pro/) documenta a API e demonstra como explorar os dados com gráficos e tabelas.
 
-[Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/operacao/README.md)
+[Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/operacao/README.md)
 
 ## Como funciona
 
@@ -37,13 +37,13 @@ Consulte o [desempenho por indicador](https://indices.jcem.pro/#aprendizado) e o
 | Arquivo | Conteúdo |
 |---|---|
 | [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva os caminhos relativos a partir de `https://indices.jcem.pro/`. Caminho nulo indica que não há arquivo. |
-| [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/RCF/dados.md). |
+| [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/RCF/dados.md). |
 | [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | Nove séries com calendário próprio. Para IBC-Br, o inteiro dividido pela escala é um nível. Na PNAD é uma taxa observada. |
 | [Mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json) | 120 meses e dez blocos consecutivos de 12 meses. Recalcule a fração com a escala da própria matriz. Consulte `ordem`, `estado` e as datas do indicador antes das datas gerais. |
 | [Aprendizado do IPCA](https://indices.jcem.pro/api/v1/aprendizado/433.json) | Somente o aprendizado ajusta modelos aos dados anteriores. Todas as 16 séries têm perfis. O campo `o` resume os sete ajustes do consolidado. As outras nove séries têm [perfis individuais](https://indices.jcem.pro/#series), inclusive [TR](https://indices.jcem.pro/api/v1/aprendizado/tr.json), [IBC-Br](https://indices.jcem.pro/api/v1/aprendizado/ibc.json) por variação de nível e [PNAD](https://indices.jcem.pro/api/v1/aprendizado/pnad.json) com erros em pontos percentuais. Os arquivos detalham cortes, erros, aprovação e validade. |
 | [TR anterior](https://indices.jcem.pro/dist/indices.json) | Compatibilidade com o cliente original. Compõe médias de aniversários e inclui o mês corrente. A TR da matriz usa períodos fechados do primeiro dia ao primeiro dia. |
 
-Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
+Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
 
 ## Verificar localmente
 
@@ -78,24 +78,24 @@ Se uma publicação falhar, recupere o último arquivo válido do histórico em 
 
 ## Avaliação histórica isolada
 
-Para reproduzir o [experimento](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/RCF/estudos.md) com o histórico local, execute `node scripts/estudos.ts __tmp__comparacao.json`. A saída no terminal mostra código, horizonte em meses, número de cortes e perdas médias ponderadas do retorno nominal para previsão constante, controle com perfil e candidato de regime. O JSON guarda parâmetros, hash de entrada, cortes, erros e estatísticas. Valores menores de perda são preferíveis dentro da mesma linha. O estudo não modifica o site.
+Para reproduzir o [experimento](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/RCF/estudos.md) com o histórico local, execute `node scripts/estudos.ts __tmp__comparacao.json`. A saída no terminal mostra código, horizonte em meses, número de cortes e perdas médias ponderadas do retorno nominal para previsão constante, controle com perfil e candidato de regime. O JSON guarda parâmetros, hash de entrada, cortes, erros e estatísticas. Valores menores de perda são preferíveis dentro da mesma linha. O estudo não modifica o site.
 
 No corte de novembro de 2026, em 12 meses, o candidato ficou abaixo da perda do controle em Selic (0,068998 ante 0,073042 em 26 cortes) e acima no IDIV (0,060132 ante 0,057021 em cinco cortes). Para as bolsas em 36 meses há apenas um corte por série. Não há evidência de ganho geral. Projeções não são garantias.
 
 ## Fontes e limites
 
-O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/dados/origem.json). A [auditoria](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
+O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/dados/origem.json). A [auditoria](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
 
-- O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/config/complementos.json).
+- O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/config/complementos.json).
 - Ibovespa, IDIV e S&P 500 em reais são retornos de referência declarados nas [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O arquivo exclui cadastros e cotas de fundos. A variante em reais já inclui câmbio e não discrimina dividendos. Nenhum provento é somado à parte.
 - O [IFIX da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm) permanece indisponível nas matrizes da [issue 1](https://github.com/jcempro/indices/issues/1) até comprovar histórico e direitos de distribuição. Há 16 séries disponíveis. A migração do consumidor exige validação própria.
 
 ## Contribuir
 
-Consulte os [contratos](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/RCF.md), as [implementações em andamento](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/IMPLEMENTACOES.md) e as [evidências de validação](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/operacao/evidencias.md). Em um relato de inconsistência, inclua a URL, a competência, a fonte e o valor esperado. Para mudanças no código, informe os testes executados e preserve os clientes da API anterior.
+Consulte os [contratos](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/RCF.md), as [implementações em andamento](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/IMPLEMENTACOES.md) e as [evidências de validação](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/operacao/evidencias.md). Em um relato de inconsistência, inclua a URL, a competência, a fonte e o valor esperado. Para mudanças no código, informe os testes executados e preserve os clientes da API anterior.
 
 ## Projeto e licença
 
-[JeanCarloEM](https://github.com/JeanCarloEM) · [Código](https://github.com/jcempro/indices/tree/dev) · [Issues](https://github.com/jcempro/indices/issues) · [MPL 2.0](LICENSE) para o código. A distribuição do produto ocorre pelo Pages, sem release de pacote. Veja a [avaliação dos componentes e contratos](https://github.com/jcempro/indices/blob/cdce03f4591a3eaa890c320c4f34bb7970ccfa07/operacao/alternativas.md).
+[JeanCarloEM](https://github.com/JeanCarloEM) · [Código](https://github.com/jcempro/indices/tree/dev) · [Issues](https://github.com/jcempro/indices/issues) · [MPL 2.0](LICENSE) para o código. A distribuição do produto ocorre pelo Pages, sem release de pacote. Veja a [avaliação dos componentes e contratos](https://github.com/jcempro/indices/blob/99de653208b68a6e410e4cab5495c9c0a6b6d265/operacao/alternativas.md).
 
-[Revisão publicada](https://github.com/jcempro/indices/tree/cdce03f4591a3eaa890c320c4f34bb7970ccfa07)
+[Revisão publicada](https://github.com/jcempro/indices/tree/99de653208b68a6e410e4cab5495c9c0a6b6d265)
