@@ -1,11 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Axiotrel 0.1.25 instalada. Autorizada correção do Worker e publicação. 16 séries com matrizes e datas próprias. IFIX pendente. Worker direto conferido. Pages 2769f9b verificado, renovação e repetição passaram. Evidências em operacao/evidencias.md. Retorno enviado. Aguardar prova de planos no consumidor. Preservar controle e edições de trabalho.
-Adendo 26/12 em requests/FT-001/adendo-03.md. Executar contrato, API, apresentação e publicação autorizados em conjunto com #1 e #2.
-Adendo 04 (usuário, 26/12) · aprendizado por série disponível, métodos e prova de cobertura em RCF/estudos.md.
-Adendo 05 (usuário, 26/12) · concluir verificações, finalizar README e badges verificáveis, então publicar.
+Adendos 02–05 aplicados. Pages 7dd39de, fonte bacdce2. 16 séries e 16 perfis, inclusive PNAD e IBC-Br. #2 validada em ensaio Actions 52033708268. Próximo passo de #1 exige histórico redistribuível do IFIX. I30 depende de prova no consumidor. Preservar controle e alterações preexistentes. Ver operacao/evidencias.md.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-1/2 Mapear periodicidade, cobertura e procedimentos. 2/2 Validar vínculos e paridade. Aceite por cobertura rastreável sem regressão. Código autorizado expressamente.
-Adendo 26/12 em requests/FT-001/adendo-03.md. Executar contrato, API, apresentação e publicação autorizados em conjunto com #1 e #2.
-Adendo 04 (usuário, 26/12) · aprendizado por série disponível, métodos e prova de cobertura em RCF/estudos.md.
+Contratos dos adendos 02–05 implementados e verificados. Aguardar aceite humano. Manter o IFIX sem série até prova de fonte e direitos.
