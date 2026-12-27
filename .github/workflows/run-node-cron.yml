@@ -114,9 +114,9 @@ jobs:
           for tentativa in {1..25}; do
             sleep 20
             if test "$(gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '.commit + " " + .status')" = "$REVISAO built"; then
-              gh api "repos/$GITHUB_REPOSITORY/contents/api/v1/aprendizado?ref=$REVISAO" --jq '.[].path' > perfis
-              test -s perfis
-              mapfile -t arquivos < perfis
+              gh api "repos/$GITHUB_REPOSITORY/contents/api/v1/series?ref=$REVISAO" --jq '.[].path' > series
+              test -s series
+              mapfile -t arquivos < series
               for arquivo in index.html estilo.css lab.js demo.js indicadores.json api/v1/{constantes,mensal,anual,complementos}.json dist/{indices.json,run.js} "${arquivos[@]}"; do
                 gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$arquivo?ref=$REVISAO" > esperado
                 curl -fsS --retry 3 "https://indices.jcem.pro/$arquivo?v=$REVISAO" > recebido
