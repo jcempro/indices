@@ -9,3 +9,5 @@ Origem pública em ../../requests/FT-001. Fronteira I30 em RCF/dados.md. Unifica
 Adendos 08–09, usuário, 27/12/2026. Issue #1 atualizada. FT-002 define a comparação em RCF/estudos.md. FT-001 mede o seletor em origens sucessivas, publica os resultados por série e explica a integração. Verificar equivalência de v1, ausência de antecipação, legibilidade móvel e conteúdo público. Publicação autorizada.
 
 Adendo 10, usuário, 27/12/2026. FT-002 rege distribuição e FT-001 implementa a distinção por rota e campo e a validação direta da CPA. Conferir HTML sem JS, temas, tela estreita, certificado, identidade dos arquivos da API e implantação autorizada. SHA-256 de adendo-10.md e livra-certificacao.png, respectivamente, 02d70664b26a1ee283b1cc3dcd116d5ea8cf1305ebdc2e33316e6413fa51038f e 66e2c56f407640c658907a209f03db82d45b7ca809ce02e0b4a997faa4634fa5.
+
+Adendo 11, usuário, 27/12/2026, SHA-256 d6a2c6bccaff03a88b44657f49fefbfcf59690d883eb3da7dc300d66904a7c46. Mesmo escopo e aceite do adendo 10. Demonstrar a média histórica e o limite de sua extrapolação.
