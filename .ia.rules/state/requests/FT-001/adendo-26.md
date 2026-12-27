@@ -1,0 +1,1 @@
+Implemente as recomendações do estudo, incorporando os indicadores prioritários de fontes gratuitas e reconhecidas, inclusive com aprendizado individual, e teste se o cruzamento entre eles melhora as previsões. Valide e publique.

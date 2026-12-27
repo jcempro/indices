@@ -1,0 +1,37 @@
+{
+  "minimo": 36,
+  "janela": 60,
+  "atraso": 2,
+  "penalidade": 0.1,
+  "reducao": 0.1,
+  "origens": 24,
+  "posteriores": 11,
+  "blocos": {
+    "precos": [
+      "433",
+      "ipca15",
+      "fipe",
+      "inpc",
+      "igpm",
+      "igpdi"
+    ],
+    "nucleos": [
+      "ipcadp",
+      "ipcaex0",
+      "ipcama",
+      "ipcams",
+      "difusao"
+    ],
+    "custos": [
+      "ptax",
+      "icbr",
+      "agro",
+      "metal",
+      "energia"
+    ],
+    "expectativas": [
+      "focus",
+      "4390"
+    ]
+  }
+}
