@@ -19,3 +19,5 @@ Adendo 13, usuário, 27/12/2026, SHA-256 bc71c2a794656426d6bf27c509b4f509e447584
 Adendo 14, usuário, 27/12/2026, SHA-256 6263d4b1e2a6e20c143d5376ded49aa279512f1a34f4094f33db5d244becb720. FT-002 e FT-001 distinguem métrica histórica de origem oficial e publicação direta da fonte.
 
 Adendos 15–16, usuário, 27/12/2026, SHA-256 40db214caf4429b336c48f6607c0b95e203608197f889ee1d97822a8705d4d33 e bb67442b29533e656bc1366d5e3c71d2dc4da7d30a34a41474d363a9385accb2. FT-002 especifica Machinelearning por série, FT-001 preserva leitura do histórico, migra documentação e automação, valida equivalência e publica. Sem consumidor da rota separada de aprendizado.
+
+Adendo 17, usuário, 27/12/2026, SHA-256 9f8ec2ae45f493945c7225a3e34838a1446c9820ea694a4aa05266eb1366b63a. FT-002 define o resumo uniforme para o catálogo e a série. FT-001 confere custo, convergência com erros históricos, ganho indefinido e ausência de teste.
