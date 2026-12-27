@@ -9,7 +9,7 @@
 
 A API distribui dados econômicos em **JSON compacto, com atualização semanal**. Cada série separa as observações de fontes oficiais ou reconhecidas em `a` das estimativas experimentais em `Machinelearning`. Médias e acumulados históricos usam apenas os dados observados. O [site](https://indices.jcem.pro/) documenta a API e demonstra como explorar os dados com gráficos e tabelas.
 
-[Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/operacao/README.md)
+[Documentação e demonstração](https://indices.jcem.pro/) · [Catálogo JSON](https://indices.jcem.pro/api/v1/constantes.json) · [Fontes](#fontes-e-limites) · [Desenvolvimento](#verificar-localmente) · [Operação](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/operacao/README.md)
 
 ## Como funciona
 
@@ -52,7 +52,7 @@ Acesse `Machinelearning.desempenho.indices[id]` na série para consultar um indi
 | `mae` | Erro absoluto médio em pontos percentuais. |
 | `ganho` | Redução proporcional do MAE frente à referência. Negativo indica piora. Nulo indica erro zero da referência. |
 
-A `tolerancia` de 0,04 é uma regra deste projeto. Sobre 0,25%, a faixa vai de 0,24% a 0,26%. Os resultados medem a seleção em testes históricos e não garantem previsões futuras. Os diagnósticos de treino e comparação ficam na [validação](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/tests/selecao.test.ts).
+A `tolerancia` de 0,04 é uma regra deste projeto. Sobre 0,25%, a faixa vai de 0,24% a 0,26%. Os resultados medem a seleção em testes históricos e não garantem previsões futuras. Os diagnósticos de treino e comparação ficam na [validação](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/tests/selecao.test.ts).
 
 **Migração.** A rota separada de aprendizado foi retirada. Faça um único GET de `/api/v1/series/{id}.json`. Os leitores do histórico podem ignorar a chave nova. Se o seu esquema rejeita campos adicionais, permita `Machinelearning`. Identificação, mês, coleta e controle permanecem na raiz.
 
@@ -61,13 +61,13 @@ A `tolerancia` de 0,04 é uma regra deste projeto. Sobre 0,25%, a faixa vai de 0
 | Arquivo | Conteúdo |
 |---|---|
 | [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva `serie` a partir de `https://indices.jcem.pro/`. O fragmento `#/Machinelearning` de `perfil` identifica o bloco da mesma série. Caminho nulo indica que não há arquivo. |
-| [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/RCF/dados.md). |
+| [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/RCF/dados.md). |
 | [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | Nove séries com calendário próprio. Para IBC-Br, o inteiro dividido pela escala é um nível. Na PNAD é uma taxa observada. |
 | [Mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json) | 120 meses e dez blocos consecutivos de 12 meses. Recalcule a fração com a escala da própria matriz. Consulte `ordem`, `estado` e as datas do indicador antes das datas gerais. |
 | [Série do IPCA](https://indices.jcem.pro/api/v1/series/433.json) | As [16 séries](https://indices.jcem.pro/#series) incluem histórico e aprendizado no mesmo JSON. O consolidado mantém os sete perfis resumidos em `o`. No [IBC-Br](https://indices.jcem.pro/api/v1/series/ibc.json), o modelo usa variações do nível. Na [PNAD](https://indices.jcem.pro/api/v1/series/pnad.json), os erros são em pontos percentuais. |
 | [TR anterior](https://indices.jcem.pro/dist/indices.json) | Compatibilidade com o cliente original. Compõe médias de aniversários e inclui o mês corrente. A TR da matriz usa períodos fechados do primeiro dia ao primeiro dia. |
 
-Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
+Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
 
 ## Verificar localmente
 
@@ -102,24 +102,26 @@ Se uma publicação falhar, recupere o último arquivo válido do histórico em 
 
 ## Avaliação histórica isolada
 
-Para reproduzir o [experimento](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/RCF/estudos.md) com o histórico local, execute `node scripts/estudos.ts __tmp__comparacao.json`. A saída no terminal mostra código, horizonte em meses, número de cortes e perdas médias ponderadas do retorno nominal para previsão constante, controle com perfil e candidato de regime. O JSON guarda parâmetros, hash de entrada, cortes, erros e estatísticas. Valores menores de perda são preferíveis dentro da mesma linha. O estudo não modifica o site.
+Para reproduzir o [experimento](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/RCF/estudos.md) com o histórico local, execute `node scripts/estudos.ts __tmp__comparacao.json`. A saída no terminal mostra código, horizonte em meses, número de cortes e perdas médias ponderadas do retorno nominal para previsão constante, controle com perfil e candidato de regime. O JSON guarda parâmetros, hash de entrada, cortes, erros e estatísticas. Valores menores de perda são preferíveis dentro da mesma linha. O estudo não modifica o site.
+
+O [estudo de previsão por indicador e prazo](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/operacao/previsao.md) compara oito estratégias em 1 e 12 meses. Rode `node scripts/estudos.ts --previsao __tmp__previsao.json` com um nome de saída novo. As [referências acadêmicas](https://indices.jcem.pro/#referencias) e os testes experimentais ficam separados das previsões em produção.
 
 No corte de novembro de 2026, em 12 meses, o candidato ficou abaixo da perda do controle em Selic (0,068998 ante 0,073042 em 26 cortes) e acima no IDIV (0,060132 ante 0,057021 em cinco cortes). Para as bolsas em 36 meses há apenas um corte por série. Não há evidência de ganho geral. Projeções não são garantias.
 
 ## Fontes e limites
 
-O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/dados/origem.json). A [auditoria](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
+O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/dados/origem.json). A [auditoria](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
 
-- O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/config/complementos.json).
+- O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/config/complementos.json).
 - Ibovespa, IDIV e S&P 500 em reais são retornos de referência declarados nas [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O arquivo exclui cadastros e cotas de fundos. A variante em reais já inclui câmbio e não discrimina dividendos. Nenhum provento é somado à parte.
 - O [IFIX da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm) permanece indisponível nas matrizes da [issue 1](https://github.com/jcempro/indices/issues/1) até comprovar histórico e direitos de distribuição. Há 16 séries disponíveis. A migração do consumidor exige validação própria.
 
 ## Contribuir
 
-Consulte os [contratos](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/RCF.md), as [implementações em andamento](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/IMPLEMENTACOES.md) e as [evidências de validação](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/operacao/evidencias.md). Em um relato de inconsistência, inclua a URL, a competência, a fonte e o valor esperado. Para mudanças no código, informe os testes executados e preserve os clientes da API anterior.
+Consulte os [contratos](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/RCF.md), as [implementações em andamento](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/IMPLEMENTACOES.md) e as [evidências de validação](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/operacao/evidencias.md). Em um relato de inconsistência, inclua a URL, a competência, a fonte e o valor esperado. Para mudanças no código, informe os testes executados e preserve os clientes da API anterior.
 
 ## Projeto e licença
 
-[JeanCarloEM](https://github.com/JeanCarloEM) · [Código](https://github.com/jcempro/indices/tree/dev) · [Issues](https://github.com/jcempro/indices/issues) · [MPL 2.0](LICENSE) para o código. A distribuição do produto ocorre pelo Pages, sem release de pacote. Veja a [avaliação dos componentes e contratos](https://github.com/jcempro/indices/blob/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67/operacao/alternativas.md).
+[JeanCarloEM](https://github.com/JeanCarloEM) · [Código](https://github.com/jcempro/indices/tree/dev) · [Issues](https://github.com/jcempro/indices/issues) · [MPL 2.0](LICENSE) para o código. A distribuição do produto ocorre pelo Pages, sem release de pacote. Veja a [avaliação dos componentes e contratos](https://github.com/jcempro/indices/blob/f27329971a976845938ab9e07ce80c115fdead85/operacao/alternativas.md).
 
-[Revisão publicada](https://github.com/jcempro/indices/tree/9df2b10e09bae3d09959ced36cb7fd28ddd0ee67)
+[Revisão publicada](https://github.com/jcempro/indices/tree/f27329971a976845938ab9e07ce80c115fdead85)
