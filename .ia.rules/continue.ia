@@ -1,6 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 15–18 em .ia.rules/state/requests/FT-001. Unificar séries e aprendizado. Compactar desempenho em n, MAE, ganho e acertos por prazo. Conferir leituras, tamanho e domínio. Publicação autorizada. IFIX e I30 pendentes.
+Adendos 15–20 em .ia.rules/state/requests/FT-001. Unificar séries e desempenho mínimo versionado por ID e prazo. Aplicar 2% relativos ao observado, testar e publicar. Preservar as edições locais, I30 e IFIX pendentes.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-Adendos 15–18 em RCF/dados.md e RCF/estudos.md. Limitar a resposta aos dados úteis à decisão e manter diagnósticos na validação.
+Adendos 15–20 em RCF/dados.md e RCF/estudos.md. Tolerância relativa do projeto substitui igualdade arredondada. Não atribuir regra ao IBGE.

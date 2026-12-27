@@ -1,0 +1,1 @@
+Um aprendizado que possui erros de até +/- 2% deve ser considerado aprovado, pois eu entendo, que até mesmo o IBGE considera 2% de margem de erro adequados para pesquisar, não é pontos percentuais dentro do proprio indice, mas em relação ao efetivamente obetido.
