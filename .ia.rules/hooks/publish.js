@@ -1,6 +1,12 @@
 const { execFileSync } = require('node:child_process');
 const { resolve } = require('node:path');
-const { writeFileSync, renameSync } = require('node:fs');
+const {
+	writeFileSync,
+	renameSync,
+	copyFileSync,
+	mkdtempSync,
+	rmSync,
+} = require('node:fs');
 const { randomUUID } = require('node:crypto');
 
 exports.execute = function executar({ rootDir, operation, args }) {
@@ -18,16 +24,59 @@ exports.execute = function executar({ rootDir, operation, args }) {
 		throw new Error('Apenas main validada');
 	const destino = '__tmp__pages';
 	const novo = destino + '-' + randomUUID();
-	execFileSync(
-		process.execPath,
-		[
-			'scripts/site.ts',
-			'dados/indicadores.json',
-			novo,
-			'origin/main',
-		],
-		opts,
-	);
+	// Na promoção assistida, reproduzir a CI sem limpar dependências nem
+	// incorporar edições de trabalho. A automação já tem seu checkout isolado.
+	const isolado = !ci && process.env.INDICES_BUILD_CI === '1';
+	const pasta =
+		isolado ?
+			mkdtempSync(resolve(rootDir, '__tmp__build-'))
+		:	rootDir;
+	try {
+		if (isolado) {
+			execFileSync(
+				'git',
+				['diff', '--cached', '--quiet', 'HEAD'],
+				opts,
+			);
+			execFileSync(
+				'git',
+				[
+					'checkout-index',
+					'--all',
+					'--prefix=' + pasta.replaceAll('\\', '/') + '/',
+				],
+				opts,
+			);
+			copyFileSync(
+				resolve(pasta, 'operacao/dependencias.json'),
+				resolve(pasta, 'package-lock.json'),
+			);
+			execFileSync(
+				process.execPath,
+				[
+					process.env.npm_execpath,
+					'ci',
+					'--ignore-scripts',
+					'--no-fund',
+					'--no-audit',
+				],
+				{ ...opts, cwd: pasta, timeout: 120000 },
+			);
+		}
+		execFileSync(
+			process.execPath,
+			[
+				'scripts/site.ts',
+				'dados/indicadores.json',
+				resolve(rootDir, novo),
+				'origin/main',
+			],
+			{ ...opts, cwd: pasta },
+		);
+	} finally {
+		if (isolado)
+			rmSync(pasta, { recursive: true, force: true, maxRetries: 3 });
+	}
 	// Só promover a saída completa. A pasta anterior permanece intacta.
 	const ponteiro = resolve(rootDir, novo + '.txt');
 	writeFileSync(ponteiro, novo, { flag: 'wx' });

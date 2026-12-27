@@ -8,6 +8,8 @@ Usar clone com todo o histórico e origin atualizado. A CI restaura os dados de 
 
 ## Promoção assistida
 
+Com a revisão de dev já commitada, use Node 24 e defina `INDICES_BUILD_CI=1` ao executar `npm run publish`. O hook exige índice igual a HEAD, materializa os arquivos versionados em pasta nova na raiz e instala o lock da CI com scripts de instalação desativados. A pasta de montagem é descartada. Edições locais e dependências de trabalho permanecem intactas. Confira antes se dados/ contém as coletas vigentes de main, pois a promoção rejeita retrocesso. Sem a variável, o build local de desenvolvimento usa a árvore de trabalho. No Actions a branch de coleta já faz o isolamento e inclui os dados revalidados.
+
 Executar npm run check e npm run publish em dev revisada. Conferir a troca de __tmp__pages.txt, que aponta para uma pasta imutável. Executar scripts/testar-worker.mjs e scripts/testar-legado.mjs com Node e essa pasta. node scripts/promover.ts ensaiar reconstrói a árvore permitida com índice Git isolado. Após conferência, node scripts/promover.ts preparar envia uma branch temporária paginas com o conteúdo aprovado. Conferir o SHA remoto, as rotas, o domínio, as diferenças e a ausência de conteúdo privado. Somente com autorização usar node scripts/promover.ts promover SHA. O comando compara árvore e pai e envia sem força. Sem diferença de árvore, nenhuma publicação.
 
 ## Recuperação
