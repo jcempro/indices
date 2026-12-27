@@ -28,6 +28,10 @@ if (idade < 0 || idade >= 30 * 86400000) throw Error('Confira a coleta')
 console.log(m, (100 * a.at(-1) / escala).toFixed(2) + '%')
 ```
 
+## Aprendizado experimental
+
+Consulte o [desempenho por indicador](https://indices.jcem.pro/#aprendizado) e o [exemplo de consumo](https://indices.jcem.pro/#usar-perfil). No perfil individual, `selecao.escolha` informa o modelo e a janela atuais. `selecao.estimativas` compara a estimativa com a referência em 1 e 12 meses. `selecao.teste` mede as decisões históricas da regra, inclusive perdas e empates. Confira a unidade, o vencimento e o controle da série. Os campos anteriores de `janelas` continuam disponíveis.
+
 ## Arquivos da API v1
 
 | Arquivo | Conteúdo |

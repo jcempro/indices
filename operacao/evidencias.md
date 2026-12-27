@@ -37,3 +37,18 @@ Conferidas 49 respostas HTTPS byte a byte, contando a raiz e index.html. Os 39 a
 A [issue #2 foi encerrada com as evidências de validação](https://github.com/jcempro/indices/issues/2#issuecomment-8107955533). A [renovação em produção](https://github.com/jcempro/indices/actions/runs/52034249941) executou 26 testes na revisão aprovada bacdce2 e montou 54 arquivos. A [implantação do Pages](https://github.com/jcempro/indices/actions/runs/52034320495) publicou [eb2e321](https://github.com/jcempro/indices/commit/eb2e3213b260f405a9ca37b81bc3e491b9d6c0a8). As 49 respostas HTTPS conferidas, incluindo a raiz, coincidiram byte a byte com a revisão. Os 39 JSONs permitiram leitura entre origens. O exemplo do README retornou o IPCA de novembro de 2026, 0,36%, após o relógio local alcançar o horário da coleta.
 
 A [investigação da issue #1](ifix.md) ampliou a busca para 120 arquivos e 444.823 registros da CVM. O teste isolado de 78f3e60 passou com os demais 28 testes locais, dois deles preexistentes fora do Git. A auditoria regular confirmou novamente 1.683 observações sem divergência, incluindo 383 competências de IPCA também verificadas no IBGE após uma primeira tentativa expirar. A auditoria adicional e os dados sintéticos de teste ficam em desenvolvimento, sem alterar o site ou a coleta publicada.
+
+### Aprendizado e desempenho · 27/12/2026
+
+Com as bases públicas de eb2e321, foram refeitas 24 decisões por indicador. No IBC-Br e na PNAD, de novembro de 2023 a outubro de 2025. Nos demais, de dezembro de 2023 a novembro de 2025. A última decisão de cada grupo tem 12 meses observados até outubro ou novembro de 2026. A cada decisão, as últimas 12 competências necessárias ao cálculo dos erros de seleção já tinham de estar encerradas. Os resultados se referem à série histórica disponível, com sobreposição dos alvos, sem reconstrução das datas de divulgação ou de cada revisão original.
+
+| Prazo | MAE menor | Igual | Maior | Maior redução relativa | Maior aumento relativo |
+|---|---:|---:|---:|---|---|
+| 1 mês | 10 | 5 | 1 | Poupança, 20,4% | S&P 500 BRL, 1,3% |
+| 12 meses | 8 | 5 | 3 | Poupança, 13,3% | INCC-M, 18,2% |
+
+A comparação acima mede a regra de escolha contra a referência histórica de cada decisão. No corte atual, o modelo geral venceu para Selic, CDI, IGP-M, IGP-DI e IPC-Fipe. A média exponencial venceu para a poupança. A referência prevaleceu nos outros dez indicadores. A referência e os ajustes são avaliados nas mesmas datas. A seleção preserva os vetos descritos em [Estudos](../RCF/estudos.md). O resultado é experimental e pode mudar em cada atualização.
+
+Os [testes da seleção](../tests/selecao.test.ts) recalculam as 24 decisões com históricos truncados para poupança, IGP-M e PNAD, conferem as métricas e exercitam empates, ausência de cobertura e consistência do relatório. Os 33 testes locais incluem dois testes preexistentes fora da suíte versionada. A montagem isolada preservou todos os campos anteriores dos 16 perfis, as 16 séries, os consolidados, as matrizes e os clientes. Os novos campos de seleção somaram 39.290 bytes em JSON compacto, distribuídos pelos 16 perfis individuais e baixados apenas sob demanda. A página continua sem treinar no navegador.
+
+Chrome 159 com 320, 390, 768, 800 e 1280 pixels CSS, nos dois temas ao longo do ensaio. Conferidos zoom de fonte de 125% em 320, abertura por teclado, ausência de transbordamento horizontal, tabela sem JavaScript e os dois exemplos de consumo. A leitura do IPCA retornou 0,36% em novembro de 2026. O exemplo da poupança retornou uma estimativa experimental de 8,19% em 12 meses.

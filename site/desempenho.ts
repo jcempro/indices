@@ -85,8 +85,14 @@ export function desempenho({
 	const amostras = [
 		...new Set(avaliados.map(({ s }) => s.teste!.cortes)),
 	];
-	return `<p class="intro">Escolha atual para ${itens.length} indicadores · <strong>${gerais} com modelo geral</strong> · <strong>${especialistas} com modelo especializado</strong> · <strong>${simples} com a referência</strong>.</p>
-	<p>A referência projeta a média histórica. A cada mês, a regra escolhe se vale a pena ajustá-la. Um ajuste só entra se reduzir o erro nos dois prazos, sem piorar o viés nem as superestimativas.</p>
+	const meses = itens.map((c) => c.m!).sort();
+	const periodo =
+		meses[0] === meses.at(-1) ?
+			meses[0]
+		:	meses[0] + ' a ' + meses.at(-1);
+	return `<p class="selo">ESTIMATIVAS EXPERIMENTAIS · ÚLTIMAS COMPETÊNCIAS POR SÉRIE · ${periodo}</p>
+	<p class="intro">Escolha atual para ${itens.length} indicadores · <strong>${gerais} com modelo geral</strong> · <strong>${especialistas} com modelo especializado</strong> · <strong>${simples} com a referência</strong>.</p>
+	<p>A referência projeta a média histórica. Em cada atualização, comparamos o modelo geral com um especialista por família de indicadores. Só aplicamos um ajuste se reduzir o erro em 1 e 12 meses, sem piorar o viés nem as superestimativas.</p>
 	${
 		avaliados.length ?
 			`<div class="placar">${resumo}</div>
