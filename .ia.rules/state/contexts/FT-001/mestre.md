@@ -13,3 +13,5 @@ Adendo 10, usuário, 27/12/2026. FT-002 rege distribuição e FT-001 implementa 
 Adendo 11, usuário, 27/12/2026, SHA-256 d6a2c6bccaff03a88b44657f49fefbfcf59690d883eb3da7dc300d66904a7c46. Mesmo escopo e aceite do adendo 10. Demonstrar a média histórica e o limite de sua extrapolação.
 
 Adendo 12, usuário, 27/12/2026. FT-002 rege os comparativos e FT-001 preserva os indicadores individuais, alinha períodos e testa a publicação conjunta. SHA-256 de adendo-12.md e grafico.png, respectivamente, 411efaf0907f6e2ec54e698a8bba3431a118e6e478c754c79878ed6088b0a741 e 3b894705513f55d7ce9c3621a07bc44e9f0a31ad66f8b28ce7e332025163257d.
+
+Adendo 13, usuário, 27/12/2026, SHA-256 bc71c2a794656426d6bf27c509b4f509e4475848921df4c76b20cd1860299c57. Na mesma entrega, FT-002 e FT-001 exigem a distinção de autoria e da natureza dos dados no primeiro parágrafo.
