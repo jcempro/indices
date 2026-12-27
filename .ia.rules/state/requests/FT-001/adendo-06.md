@@ -1,0 +1,1 @@
+Encerre a issue #2 com as evidências de validação e aprofunde a investigação de fontes alternativas gratuitas e reconhecidas para o IFIX, buscando concluir integralmente a issue #1, inclusive o aprendizado.
