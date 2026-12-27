@@ -1,3 +1,4 @@
+import { grupos, alinhar, comparar } from './comparacao.ts';
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
 import cfg from '../config/indicadores.json' with { type: 'json' };
@@ -30,9 +31,105 @@ const pct = (n: number) =>
 		minimumFractionDigits: 2,
 		maximumFractionDigits: 2,
 	});
-function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
+const nomes: Record<string, string> = {
+	...cfg.sgs,
+	...cfg.bolsas,
+	...cfg.adicionais,
+};
+
+type Dados = Record<string, Serie>;
+function Laboratorio({ dados }: { dados: Dados }) {
 	const [id, selecionar] = useState('433'),
-		[n, periodo] = useState(12);
+		[n, periodo] = useState(12),
+		[categoria, trocar] = useState(-1);
+	const opcoes = grupos.map((g) => alinhar(g.ids, dados));
+	const grupo = opcoes[categoria];
+	const limite =
+		grupo?.meses ?? dados[id].a.length - (id === 'ibc' ? 1 : 0);
+	const janela = n <= limite ? n : 12;
+	return (
+		<article>
+			<div
+				class="modos"
+				role="group"
+				aria-label="Explorar ou comparar séries"
+			>
+				<button aria-pressed={!grupo} onClick={() => trocar(-1)}>
+					Individual
+				</button>
+				{grupos.map(
+					({ nome }, i) =>
+						opcoes[i] && (
+							<button
+								key={nome}
+								aria-pressed={categoria === i}
+								onClick={() => trocar(i)}
+							>
+								{nome}
+							</button>
+						),
+				)}
+			</div>
+			<div class="controles">
+				{grupo ?
+					<h3>
+						Comparar{' '}
+						{grupos[categoria].nome.toLocaleLowerCase('pt-BR')}
+					</h3>
+				:	<label>
+						Explorar indicador
+						<select
+							value={id}
+							onChange={(e) => {
+								selecionar(e.currentTarget.value);
+								periodo(12);
+							}}
+						>
+							{Object.keys(dados).map((k) => (
+								<option value={k}>{nomes[k]}</option>
+							))}
+						</select>
+					</label>
+				}
+				<div
+					class="periodos"
+					role="group"
+					aria-label="Período do gráfico"
+				>
+					{cfg.janelas
+						.filter((k) => k <= limite)
+						.map((k) => (
+							<button
+								key={k}
+								aria-label={k + ' meses'}
+								aria-pressed={k === janela}
+								onClick={() => periodo(k)}
+							>
+								{k} m
+							</button>
+						))}
+				</div>
+			</div>
+			{grupo ?
+				<Comparativo
+					key={[categoria, janela, grupo.fim].join('-')}
+					grupo={grupo}
+					n={janela}
+					nota={grupos[categoria].nota}
+				/>
+			:	<Individual id={id} dados={dados} n={janela} />}
+		</article>
+	);
+}
+function Individual({
+	dados,
+	id,
+	n,
+}: {
+	dados: Dados;
+	id: string;
+	n: number;
+}) {
 	const x = dados[id],
 		nivel = id === 'pnad',
 		brutos = x.a
@@ -54,46 +151,8 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 	const linha = curva
 		.map((v, i) => (i * 1000) / (curva.length - 1) + ',' + y(v))
 		.join(' ');
-	const nomes: Record<string, string> = {
-		...cfg.sgs,
-		...cfg.bolsas,
-		...cfg.adicionais,
-	};
 	return (
-		<article>
-			<div class="controles">
-				<label>
-					Explorar indicador
-					<select
-						value={id}
-						onChange={(e) => {
-							selecionar(e.currentTarget.value);
-							periodo(12);
-						}}
-					>
-						{Object.keys(dados).map((k) => (
-							<option value={k}>{nomes[k]}</option>
-						))}
-					</select>
-				</label>
-				<div
-					class="periodos"
-					role="group"
-					aria-label="Período do gráfico"
-				>
-					{cfg.janelas
-						.filter((k) => k <= x.a.length - (id === 'ibc' ? 1 : 0))
-						.map((k) => (
-							<button
-								aria-label={k + ' meses'}
-								aria-pressed={k === n}
-								onClick={() => periodo(k)}
-							>
-								{k} m
-							</button>
-						))}
-				</div>
-			</div>
+		<>
 			<div aria-live="polite" class="numeros">
 				{(nivel ?
 					[
@@ -167,7 +226,163 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 				<span>{nivel ? 'Taxa observada' : 'Variação acumulada'}</span>
 				<span>{x.m}</span>
 			</div>
-		</article>
+		</>
+	);
+}
+
+const tracos = ['', '9 4', '3 3', '12 4 3 4', '6 3', '2 4', '14 5'];
+function Comparativo({
+	grupo,
+	n,
+	nota,
+}: {
+	grupo: NonNullable<ReturnType<typeof alinhar>>;
+	n: number;
+	nota: string;
+}) {
+	const [passo, mover] = useState(n),
+		[destaque, marcar] = useState('');
+	const linhas = comparar(grupo, n);
+	const valores = linhas.flatMap((l) => l.curva);
+	const min = Math.min(...valores),
+		max = Math.max(...valores);
+	const y = (v: number) => 12 + (206 * (max - v)) / (max - min || 1);
+	const data = (i: number) => dataMes(grupo.fim - n + i);
+	const dataAtual = data(passo);
+	const x = (i: number) => (1000 * i) / n;
+	const ordem = [...linhas].sort(
+		(a, b) => Number(a.id === destaque) - Number(b.id === destaque),
+	);
+	return (
+		<div class="comparativo">
+			<p>{nota}</p>
+			<p>
+				Variação acumulada desde o início de {data(1)}, com base em
+				0%. Selecione uma série para destacar sua curva ou selecione
+				novamente para ver todas.
+			</p>
+			<div
+				class="legenda"
+				role="group"
+				aria-label="Destacar uma série"
+			>
+				{linhas.map(({ id, curva }, i) => (
+					<button
+						key={id}
+						aria-pressed={destaque === id}
+						onClick={() => marcar(destaque === id ? '' : id)}
+					>
+						<svg width="26" height="8" aria-hidden="true">
+							<path
+								d="M0 4H26"
+								stroke={'var(--cor' + i + ')'}
+								stroke-width="3"
+								stroke-dasharray={tracos[i]}
+							/>
+						</svg>
+						{nomes[id]} <strong>{pct(curva[passo])}</strong>
+					</button>
+				))}
+			</div>
+			<div class="plot">
+				<div class="escala" aria-hidden="true">
+					{[max, (max + min) / 2, min].map((v) => (
+						<span>{pct(v)}</span>
+					))}
+				</div>
+				<svg
+					class="grafico"
+					role="img"
+					aria-label={
+						'Variação acumulada de ' +
+						data(1) +
+						' a ' +
+						data(n) +
+						' entre ' +
+						pct(min) +
+						' e ' +
+						pct(max)
+					}
+					viewBox="0 0 1000 230"
+					preserveAspectRatio="none"
+					onPointerMove={(e) => {
+						if (e.pointerType === 'mouse') {
+							const box = e.currentTarget.getBoundingClientRect();
+							mover(
+								Math.max(
+									0,
+									Math.min(
+										n,
+										Math.round(
+											(n * (e.clientX - box.left)) / box.width,
+										),
+									),
+								),
+							);
+						}
+					}}
+				>
+					{[12, 115, 218].map((h) => (
+						<path
+							d={'M0 ' + h + 'H1000'}
+							stroke="var(--rule)"
+							stroke-dasharray="5 5"
+						/>
+					))}
+					<path
+						d={'M0 ' + y(0) + 'H1000'}
+						stroke="var(--sub)"
+						opacity=".7"
+					/>
+					{ordem.map(({ id, curva }) => {
+						const i = linhas.findIndex((l) => l.id === id);
+						return (
+							<polyline
+								key={id}
+								points={curva
+									.map((v, k) => x(k) + ',' + y(v))
+									.join(' ')}
+								fill="none"
+								stroke={'var(--cor' + i + ')'}
+								stroke-linejoin="round"
+								stroke-width={id === destaque ? 4 : 2.5}
+								stroke-dasharray={tracos[i]}
+								opacity={destaque && destaque !== id ? 0.18 : 1}
+								vector-effect="non-scaling-stroke"
+							/>
+						);
+					})}
+					<path
+						d={'M' + x(passo) + ' 0V230'}
+						stroke="var(--ink)"
+						vector-effect="non-scaling-stroke"
+						stroke-width="2"
+						opacity=".7"
+					/>
+				</svg>
+				<input
+					type="range"
+					aria-label="Mês do comparativo"
+					aria-valuetext={passo ? dataAtual : 'Base inicial'}
+					min="0"
+					max={n}
+					value={passo}
+					onInput={(e) => mover(Number(e.currentTarget.value))}
+				/>
+			</div>
+			<div class="eixo">
+				<span>Base</span>
+				<strong>{passo ? 'Até ' + dataAtual : 'Base inicial'}</strong>
+				<span>{data(n)}</span>
+			</div>
+			<span class="leitor" aria-live="polite">
+				{dataAtual +
+					' ' +
+					linhas
+						.map((l) => nomes[l.id] + ' ' + pct(l.curva[passo]))
+						.join(', ')}
+			</span>
+		</div>
 	);
 }
 const painel = document.getElementById('lab')!;

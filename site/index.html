@@ -8,13 +8,14 @@
 <nav aria-label="Principal"><a href="#api">Usar a API</a><a href="#series">Séries</a><a href="#aprendizado">Aprendizado</a><a href="#sobre">Sobre</a><a href="https://github.com/jcempro/indices/tree/dev">GitHub ↗</a><button id="tema" hidden aria-label="Alternar tema">☼</button></nav></header>
 <main><p class="selo">JSON &nbsp; / &nbsp; ATUALIZAÇÃO SEMANAL &nbsp; / &nbsp; IPCA {{corte}}</p>
 <h1>API de indicadores econômicos</h1>
-<p class="intro"><strong>Para consultar o histórico sem inferência, use as séries da API tradicional.</strong> As médias e os acumulados seguem fórmulas verificáveis. A API de aprendizado estima valores futuros e pode errar.</p>
+<p class="intro">O Índices é uma API independente que reúne indicadores econômicos em JSON para comparar séries e integrar dados a aplicativos. <strong>A API tradicional</strong> republica dados históricos de fontes oficiais e reconhecidas, como o IBGE e o Banco Central. As médias e os acumulados são cálculos verificáveis sobre esses dados, sem inferência. <strong>A API de aprendizado</strong> produz estimativas próprias que podem errar e não têm caráter oficial.</p>
 <div class="links"><a href="api/v1/constantes.json">Catálogo e fontes ↓</a><a href="api/v1/series/433.json">IPCA observado ↓</a><a href="#api">Como usar a API</a></div>
 <section id="origem"><h2>O que cada valor representa</h2>
 {{origem}}
 <p><strong>A fórmula comprova a média do período.</strong> Usar essa mesma média para prever o mês seguinte já é uma hipótese. Repetir o cálculo reproduz a estimativa, mas não prova que ela se realizará.</p></section>
-<p class="demo"><strong>Explore o histórico.</strong> O gráfico e os resumos abaixo usam apenas observações e fórmulas, sem projeções.</p>
-<div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div>
+<section id="graficos"><h2>Compare os indicadores</h2>
+<p>Explore uma série ou compare a evolução de uma categoria. Os gráficos usam apenas dados históricos e cálculos, sem projeções.</p>
+<div id="lab"><noscript>O gráfico interativo requer JavaScript. Consulte os valores e arquivos nas tabelas abaixo.</noscript></div></section>
 <section id="aprendizado"><h2>Aprendizado e desempenho</h2>
 {{desempenho}}
 <p><a href="#usar-perfil">Como interpretar e usar o perfil</a></p></section>

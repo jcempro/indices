@@ -14,12 +14,61 @@ import {
 } from '../motor/calculo.ts';
 import { desempenho } from '../site/desempenho.ts';
 import { origem } from '../site/origem.ts';
+import { grupos, alinhar, comparar } from '../site/comparacao.ts';
 
 const conjunto = catalogar(
 	validarEntrega(readFileSync('dados/indicadores.json'), false),
 	JSON.parse(readFileSync('dados/complementos.json', 'utf8')),
 );
 const { dados, catalogo, selecoes, arquivos } = conjunto;
+
+test('Comparativos históricos usam o mesmo mês e a escala de cada série em todos os pontos', () => {
+	const ids = new Set<string>();
+	for (const { ids: lista } of grupos) {
+		const grupo = alinhar(lista, dados)!;
+		for (const n of [12, 36, 60, 120]) {
+			for (const { id, curva } of comparar(grupo, n)) {
+				ids.add(id);
+				const { a, m } = dados[id];
+				const inicio = a.length - (mes(m) - grupo.fim) - n;
+				assert.equal(curva.length, n + 1);
+				assert.equal(curva[0], 0);
+				let log = 0;
+				for (let i = 1; i <= n; i++) {
+					log += Math.log1p(a[inicio + i - 1] / escala(id));
+					assert.ok(Math.abs(curva[i] - Math.expm1(log)) < 1e-10, id);
+				}
+			}
+		}
+	}
+	assert.deepEqual(
+		ids,
+		new Set(
+			Object.keys(dados).filter((k) => !['pnad', 'ibc'].includes(k)),
+		),
+	);
+});
+
+test('O comparativo recua até o último mês comum e rejeita janelas incompletas', () => {
+	const x = { m: '2026-01', a: Array(12).fill(100), t: 0 };
+	const y = { m: '2026-02', a: [...x.a, 9999], t: 0 };
+	const grupo = alinhar(['433', 'inpc', 'ausente'], {
+		'433': x,
+		inpc: y,
+	})!;
+	assert.equal(grupo.fim, mes(x.m));
+	const linhas = comparar(grupo, 12);
+	assert.deepEqual(linhas[0].curva, linhas[1].curva);
+	assert.throws(() => comparar(grupo, 36), /cobertura comum/);
+	assert.equal(alinhar(['433', 'inpc'], { '433': x }), null);
+	assert.equal(
+		alinhar(['433', 'inpc'], {
+			'433': x,
+			inpc: { ...y, m: '2026-03' },
+		}),
+		null,
+	);
+});
 
 test('A projeção não interfere na observação nem na média verificável do IPCA', () => {
 	const { pacote } = validarEntrega(
