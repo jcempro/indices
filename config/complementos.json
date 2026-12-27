@@ -7,5 +7,16 @@
  "ipca15":{"sgs":7478,"origem":"IBGE · IPCA-15","tabela":"3065/355"},
  "ibc":{"sgs":24363,"origem":"BCB · IBC-Br sem ajuste sazonal"},
  "pnad":{"sgs":24369,"origem":"IBGE · PNAD Contínua, trimestre móvel","tabela":"6381/4099"},
- "tr":{"sgs":226,"origem":"BCB · TR do dia 1º ao dia 1º"}
+ "tr":{"sgs":226,"origem":"BCB · TR do dia 1º ao dia 1º"},
+ "ptax":{"sgs":3698,"origem":"BCB · dólar de venda, média mensal em R$/US$"},
+ "icbr":{"sgs":27574,"origem":"BCB · Índice de Commodities Brasil em reais"},
+ "agro":{"sgs":27575,"origem":"BCB · IC-Br agropecuária"},
+ "metal":{"sgs":27576,"origem":"BCB · IC-Br metal"},
+ "energia":{"sgs":27577,"origem":"BCB · IC-Br energia"},
+ "ipcadp":{"sgs":16122,"origem":"BCB · núcleo de dupla ponderação"},
+ "ipcaex0":{"sgs":11427,"origem":"BCB · núcleo por exclusão EX0"},
+ "ipcama":{"sgs":11426,"origem":"BCB · médias aparadas sem suavização"},
+ "ipcams":{"sgs":4466,"origem":"BCB · médias aparadas com suavização"},
+ "difusao":{"sgs":21379,"origem":"BCB · proporção de subitens em alta"},
+ "focus":{"sgs":null,"origem":"Mercado · mediana de expectativas para os próximos 12 meses, sem suavização, base 0"}
 }

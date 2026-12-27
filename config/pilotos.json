@@ -1,0 +1,64 @@
+{
+  "controles": [
+    "88c1cd572daf6c26b212c0be2237d6fc4cdeb9c560d57ecd1dd280aeca6799eb",
+    "9526e3518ddd087c55c22630f700b32346835f2ae5e06e816a996563a22b5a1c"
+  ],
+  "perfis": {
+    "sp500": [
+      {
+        "prazo": 12,
+        "metodo": "individual",
+        "teste": {
+          "fim": "2025-11",
+          "n": 24,
+          "mae": 10.721626,
+          "ganho": 0.108906,
+          "acertos": 0,
+          "aprovado": false
+        }
+      }
+    ],
+    "ibc": [
+      {
+        "prazo": 12,
+        "metodo": "individual",
+        "teste": {
+          "fim": "2025-10",
+          "n": 24,
+          "mae": 1.771082,
+          "ganho": 0.251037,
+          "acertos": 1,
+          "aprovado": false
+        }
+      }
+    ],
+    "pnad": [
+      {
+        "prazo": 1,
+        "metodo": "ultimo",
+        "teste": {
+          "fim": "2025-10",
+          "n": 24,
+          "mae": 0.2125,
+          "ganho": 0.645423,
+          "acertos": 17,
+          "aprovado": false
+        }
+      }
+    ],
+    "ptax": [
+      {
+        "prazo": 12,
+        "metodo": "custos",
+        "teste": {
+          "fim": "2025-11",
+          "n": 24,
+          "mae": 10.917994,
+          "ganho": 0.366623,
+          "acertos": 0,
+          "aprovado": false
+        }
+      }
+    ]
+  }
+}

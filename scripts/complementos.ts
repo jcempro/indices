@@ -6,6 +6,8 @@ import { urlSGS } from '../motor/fontes.ts';
 import { hash, type Serie } from '../motor/pacote.ts';
 import {
 	lerSGS,
+	urlFocus,
+	lerFocus,
 	reconciliar,
 	validarExtras,
 	type Extras,
@@ -20,18 +22,45 @@ const anterior: Record<string, Serie> =
 			JSON.parse(readFileSync(arquivo, 'utf8')),
 			Date.now(),
 			true,
+			true,
 		)
 	:	{};
 const t = Date.now(),
 	fim = fechado(t);
 const series: Record<string, Serie> = {};
-async function obter(id: string, sgs: number) {
+async function obter(id: string, sgs: number | null) {
 	const inicio =
 		anterior[id] ?
 			mes(anterior[id].m) - 1
 		:	fim - coleta.sgs.mesesIniciais + 1;
 	const linhas = [];
 	for (let i = inicio; i <= fim; ) {
+		if (sgs === null) {
+			exigir(id === 'focus', 'Fonte desconhecida');
+			const j = Math.min(i + 35, fim);
+			const bloco = await json(urlFocus(i, j === fim ? j + 1 : j));
+			exigir(
+				Array.isArray(bloco.value) && !bloco['@odata.nextLink'],
+				'Formato ou paginação Focus',
+			);
+			const proximas = bloco.value.filter(
+				(r: { Data: string }) => r.Data >= dataMes(j + 1),
+			);
+			if (j === fim)
+				exigir(
+					proximas.length > 0,
+					'Aguardar encerramento da pesquisa Focus',
+				);
+			linhas.push(
+				...lerFocus(
+					bloco.value.slice(0, bloco.value.length - proximas.length),
+					i,
+					j,
+				),
+			);
+			i = j + 1;
+			continue;
+		}
 		const j = Math.min(
 			i +
 				(id === 'tr' ? coleta.sgs.blocoDiario : coleta.sgs.bloco) -
@@ -52,9 +81,14 @@ async function obter(id: string, sgs: number) {
 }
 let ok = 0;
 const ids = Object.keys(fontes) as (keyof typeof fontes)[];
+const ampliar = process.argv[3] === '--ampliar';
 for (let i = 0; i < ids.length; i += coleta.sgs.paralelas) {
 	await Promise.all(
 		ids.slice(i, i + coleta.sgs.paralelas).map(async (id) => {
+			if (ampliar && anterior[id]) {
+				series[id] = anterior[id];
+				return;
+			}
 			try {
 				series[id] = await obter(id, fontes[id].sgs);
 				ok++;

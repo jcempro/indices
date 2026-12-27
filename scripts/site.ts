@@ -1,3 +1,4 @@
+import { razao } from '../motor/calculo.ts';
 import {
 	mkdirSync,
 	readFileSync,
@@ -28,7 +29,13 @@ const { pacote } = entrega;
 const complementos = JSON.parse(
 	readFileSync('dados/complementos.json', 'utf8'),
 );
-const extras = validarExtras(complementos);
+const extras = validarExtras(
+	complementos,
+	Date.now(),
+	false,
+	process.env.GITHUB_EVENT_NAME === 'push' &&
+		process.env.GITHUB_REF === 'refs/heads/dev',
+);
 const { dados, arquivos, catalogo, selecoes } = catalogar(
 	entrega,
 	complementos,
@@ -155,10 +162,10 @@ const linhas = catalogo
 				produtor + ' · SGS ' + sgs
 			:	produtor + ' · ' + canal).replaceAll('&', '&amp;');
 		const valores = a
-			.slice(id === 'ibc' ? -13 : -12)
+			.slice(razao(id) ? -13 : -12)
 			.map((v) => v / escala);
 		const ultimo =
-			id === 'ibc' ?
+			razao(id) ?
 				valores.at(-1)! / valores.at(-2)! - 1
 			:	valores.at(-1)!;
 		return `<tr><th scope="row"><a href="${serie}" aria-label="${titulo} · histórico e aprendizado em JSON">${titulo}</a><small>${m}</small></th><td>${m}</td><td>${pct(ultimo)}</td><td>${pct(agregar(id, valores))}</td><td><a href="${linkFonte}" aria-label="Fonte de ${titulo} · ${identificacao}">Fonte</a></td></tr>`;

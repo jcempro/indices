@@ -1,4 +1,5 @@
-// Experimento 2. Nunca importado pela montagem da API.
+import { razao, mediaNivel } from './calculo.ts';
+// Experimento 2. O ajuste ridge também é usado pelos pilotos da API.
 import cfg from '../config/previsao.json' with { type: 'json' };
 import {
 	dataMes,
@@ -33,7 +34,20 @@ function ridge(x: number[], h: number) {
 		linhas.push(atributos(x, i));
 		alvo.push(media(x.slice(i, i + h)));
 	}
-	const novo = atributos(x, x.length);
+	return ajustarRidge(
+		linhas,
+		alvo,
+		atributos(x, x.length),
+		cfg.penalidadeRidge,
+	);
+}
+export function ajustarRidge(
+	linhas: number[][],
+	alvo: number[],
+	entrada: number[],
+	penalidade: number,
+) {
+	const novo = entrada.slice();
 	const centro = media(alvo);
 	const colunas = novo.map((v, j) => {
 		const a = linhas.map((l) => l[j]);
@@ -48,7 +62,7 @@ function ridge(x: number[], h: number) {
 	// Matriz de covariância com diagonal estritamente regularizada.
 	const A = colunas.map((a, i) => [
 		...colunas.map(
-			(b, j) => produto(a, b) + (i === j ? cfg.penalidadeRidge : 0),
+			(b, j) => produto(a, b) + (i === j ? penalidade : 0),
 		),
 		produto(a, y),
 	]);
@@ -137,10 +151,10 @@ function escolher(passado: Registro[]) {
 export function simular(id: string, serie: Serie) {
 	const bruto = serie.a.map((v) => v / escala(id));
 	const taxas =
-		id === 'ibc' ?
+		razao(id) ?
 			bruto.slice(1).map((v, k) => v / bruto[k] - 1)
 		:	bruto;
-	const nivel = id === 'pnad',
+	const nivel = mediaNivel(id),
 		x = nivel ? taxas.map((v) => 100 * v) : taxas.map(Math.log1p);
 	const n = x.length;
 	const primeira = n - 12 - cfg.origens + 1;
@@ -196,7 +210,7 @@ export function simular(id: string, serie: Serie) {
 }
 
 export function medir(id: string, amostra: Registro[]) {
-	const f = id === 'pnad' ? 1 : 100;
+	const f = mediaNivel(id) ? 1 : 100;
 	const metrica = Object.fromEntries(
 		metodos.map((k) => {
 			const m = medidas(amostra, k);

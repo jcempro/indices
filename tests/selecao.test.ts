@@ -9,6 +9,8 @@ import {
 	dataMes,
 	mes,
 	escala,
+	razao,
+	mediaNivel,
 	media,
 	soma,
 } from '../motor/calculo.ts';
@@ -62,7 +64,7 @@ test('Desempenho v1 contém apenas a série solicitada ou todos os indicadores d
 				acertos: e.acertos,
 				aprovado: e.acertos === teste.cortes,
 				mae: Number(
-					(e.regra[0] * (id === 'pnad' ? 1 : 100)).toFixed(6),
+					(e.regra[0] * (mediaNivel(id) ? 1 : 100)).toFixed(6),
 				),
 				ganho:
 					e.base[0] ?
@@ -87,7 +89,10 @@ test('Comparativos históricos usam o mesmo mês e a escala de cada série em to
 				assert.equal(curva[0], 0);
 				let log = 0;
 				for (let i = 1; i <= n; i++) {
-					log += Math.log1p(a[inicio + i - 1] / escala(id));
+					log +=
+						razao(id) ?
+							Math.log(a[inicio + i - 1] / a[inicio + i - 2])
+						:	Math.log1p(a[inicio + i - 1] / escala(id));
 					assert.ok(Math.abs(curva[i] - Math.expm1(log)) < 1e-10, id);
 				}
 			}
@@ -96,7 +101,7 @@ test('Comparativos históricos usam o mesmo mês e a escala de cada série em to
 	assert.deepEqual(
 		ids,
 		new Set(
-			Object.keys(dados).filter((k) => !['pnad', 'ibc'].includes(k)),
+			Object.keys(dados).filter((k) => !mediaNivel(k) && k !== 'ibc'),
 		),
 	);
 });
@@ -159,7 +164,7 @@ test('Cada recomendação aponta para a melhor opção apta e confere com o JSON
 			{ versao, unidade, escolha, referencia, estimativas },
 		);
 		assert.equal(s.comparacao.length, 12);
-		assert.equal(s.unidade, id === 'pnad' ? '%' : 'fração');
+		assert.equal(s.unidade, mediaNivel(id) ? '%' : 'fração');
 		assert.equal(
 			s.especialista,
 			['195', '4390', '4391', 'tr'].includes(id) ? 'recente'

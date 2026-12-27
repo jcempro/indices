@@ -84,7 +84,7 @@ test('Distinção entre nível, retorno e taxa. Janelas anuais recalculadas', ()
 		},
 		'2026-11',
 	);
-	assert.equal(Object.keys(mensal.indicadores).length, 17);
+	assert.equal(Object.keys(mensal.indicadores).length, 28);
 	assert.equal(anual.datas[0], '2017-11');
 	assert.equal(anual.indicadores.ifix.serie, null);
 	assert.equal(

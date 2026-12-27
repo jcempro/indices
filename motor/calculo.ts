@@ -1,5 +1,9 @@
 import cfg from '../config/indicadores.json' with { type: 'json' };
 
+export const razao = (id: string) =>
+	['ibc', 'ptax', 'icbr', 'agro', 'metal', 'energia'].includes(id);
+export const mediaNivel = (id: string) =>
+	['pnad', 'difusao', 'focus'].includes(id);
 export const escala = (id: string) =>
 	(cfg.excecoesEscala as Record<string, number>)[id] ?? cfg.escala;
 export const arredondar = (n: number, casas = 12) =>

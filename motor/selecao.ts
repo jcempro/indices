@@ -1,3 +1,4 @@
+import { mediaNivel } from './calculo.ts';
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import {
 	dataMes,
@@ -128,7 +129,7 @@ export function selecionar(
 	taxas: number[],
 	competencia: string,
 ) {
-	const nivel = id === 'pnad';
+	const nivel = mediaNivel(id);
 	exigir(
 		taxas.length >= 12 &&
 			taxas.every((x) => x <= 1 && (nivel ? x >= 0 : x > -1)),

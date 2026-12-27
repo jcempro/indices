@@ -1,3 +1,4 @@
+import { razao, mediaNivel } from '../motor/calculo.ts';
 import { grupos, alinhar, comparar } from './comparacao.ts';
 import { render } from 'preact';
 import { useState } from 'preact/hooks';
@@ -45,7 +46,7 @@ function Laboratorio({ dados }: { dados: Dados }) {
 	const opcoes = grupos.map((g) => alinhar(g.ids, dados));
 	const grupo = opcoes[categoria];
 	const limite =
-		grupo?.meses ?? dados[id].a.length - (id === 'ibc' ? 1 : 0);
+		grupo?.meses ?? dados[id].a.length - (razao(id) ? 1 : 0);
 	const janela = n <= limite ? n : 12;
 	return (
 		<article>
@@ -131,12 +132,12 @@ function Individual({
 	n: number;
 }) {
 	const x = dados[id],
-		nivel = id === 'pnad',
+		nivel = mediaNivel(id),
 		brutos = x.a
-			.slice(id === 'ibc' ? -n - 1 : -n)
+			.slice(razao(id) ? -n - 1 : -n)
 			.map((v) => v / escala(id));
 	const valores =
-		id === 'ibc' ?
+		razao(id) ?
 			brutos.slice(1).map((v, i) => v / brutos[i] - 1)
 		:	brutos;
 	const [mensal, anual, media, mediana] = resumo(valores);
@@ -153,6 +154,29 @@ function Individual({
 		.join(' ');
 	return (
 		<>
+			{razao(id) && (
+				<p>
+					{id === 'ptax' ?
+						'Média de venda em ' + x.m + ' · R$ '
+					:	'Nível em ' + x.m + ' · '}
+					{brutos
+						.at(-1)!
+						.toLocaleString('pt-BR', {
+							minimumFractionDigits: id === 'ptax' ? 4 : 2,
+							maximumFractionDigits: 5,
+						})}
+					{id === 'ptax' ? ' por dólar' : ''}
+				</p>
+			)}
+			{id === 'focus' && (
+				<p>
+					Mediana das expectativas para os próximos 12 meses. A curva
+					acompanha a pesquisa de mercado.
+				</p>
+			)}
+			{id === 'difusao' && (
+				<p>Parcela dos subitens do IPCA que subiram em cada mês.</p>
+			)}
 			<div aria-live="polite" class="numeros">
 				{(nivel ?
 					[

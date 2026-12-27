@@ -41,6 +41,8 @@ if (Machinelearning?.vence > Date.now()) {
 
 ## Aprendizado experimental
 
+O [estudo de cruzamentos](operacao/cruzamento.md) mede o efeito de incluir preços, núcleos, commodities e expectativas. O campo opcional `Machinelearning.piloto` identifica as alternativas em validação na PNAD, PTAX, no IBC-Br e no S&P 500 BRL. A previsão ativa permanece em `selecao`. Para reproduzir, execute `node scripts/cruzamento.ts __tmp__painel.json` com destino novo.
+
 Consulte o [desempenho por indicador](https://indices.jcem.pro/#aprendizado) e o [exemplo de consumo](https://indices.jcem.pro/#usar-perfil). Em `Machinelearning`, `selecao.escolha` informa o modelo e a janela atuais. `selecao.estimativas` compara a estimativa com a referência em 1 e 12 meses. Confira a unidade e o vencimento.
 
 Acesse `Machinelearning.desempenho.indices[id]` na série para consultar um indicador ou no [catálogo](https://indices.jcem.pro/api/v1/constantes.json) para consultar todos os disponíveis. Na versão 1, `n` conta decisões por prazo. Os campos `1` e `12` identificam meses. Uma entrada nula indica ausência de teste. Para cada prazo, leia os seguintes campos.
@@ -60,11 +62,11 @@ A `tolerancia` de 0,04 é uma regra deste projeto. Sobre 0,25%, a faixa vai de 0
 
 | Arquivo | Conteúdo |
 |---|---|
-| [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 17 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva `serie` a partir de `https://indices.jcem.pro/`. O fragmento `#/Machinelearning` de `perfil` identifica o bloco da mesma série. Caminho nulo indica que não há arquivo. |
+| [Catálogo](https://indices.jcem.pro/api/v1/constantes.json) | 28 códigos. Para cada item de `catalogo`, consulte `disponivel`, `produtor`, `canal`, `fonte`, `serie` e `perfil`. Resolva `serie` a partir de `https://indices.jcem.pro/`. O fragmento `#/Machinelearning` de `perfil` identifica o bloco da mesma série. Caminho nulo indica que não há arquivo. |
 | [Consolidado v1](https://indices.jcem.pro/indicadores.json) | Quatro séries SGS e três de bolsa, resumos, composições e perfis. [Contrato dos campos e escalas](RCF/dados.md). |
-| [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | Nove séries com calendário próprio. Para IBC-Br, o inteiro dividido pela escala é um nível. Na PNAD é uma taxa observada. |
+| [Complementares](https://indices.jcem.pro/api/v1/complementos.json) | 20 séries com calendários próprios. IBC-Br, PTAX e IC-Br usam níveis. PNAD, difusão e Focus usam taxas sem capitalização. |
 | [Mensal](https://indices.jcem.pro/api/v1/mensal.json) e [anual](https://indices.jcem.pro/api/v1/anual.json) | 120 meses e dez blocos consecutivos de 12 meses. Recalcule a fração com a escala da própria matriz. Consulte `ordem`, `estado` e as datas do indicador antes das datas gerais. |
-| [Série do IPCA](https://indices.jcem.pro/api/v1/series/433.json) | As [16 séries](https://indices.jcem.pro/#series) incluem histórico e aprendizado no mesmo JSON. O consolidado mantém os sete perfis resumidos em `o`. No [IBC-Br](https://indices.jcem.pro/api/v1/series/ibc.json), o modelo usa variações do nível. Na [PNAD](https://indices.jcem.pro/api/v1/series/pnad.json), os erros são em pontos percentuais. |
+| [Série do IPCA](https://indices.jcem.pro/api/v1/series/433.json) | As [27 séries](https://indices.jcem.pro/#series) incluem histórico e aprendizado no mesmo JSON. O consolidado mantém os sete perfis resumidos em `o`. No [IBC-Br](https://indices.jcem.pro/api/v1/series/ibc.json), o modelo usa variações do nível. Na [PNAD](https://indices.jcem.pro/api/v1/series/pnad.json), os erros são em pontos percentuais. |
 | [TR anterior](https://indices.jcem.pro/dist/indices.json) | Compatibilidade com o cliente original. Compõe médias de aniversários e inclui o mês corrente. A TR da matriz usa períodos fechados do primeiro dia ao primeiro dia. |
 
 Em cada série, `a` contém inteiros do mês mais antigo até `m` (AAAA-MM). `t` registra a coleta em milissegundos Unix. Não o use como data de divulgação ou implantação. Um valor zero é uma observação válida. Verifique atrasos e descarte coletas futuras ou vencidas. Os [métodos](RCF/estudos.md) separam transformações determinísticas, como a razão de níveis do IBC-Br e a média da PNAD, do aprendizado experimental.
@@ -112,9 +114,10 @@ No corte de novembro de 2026, em 12 meses, o candidato ficou abaixo da perda do 
 
 O [controle público](https://livra.me/indicadores.json) de novembro de 2026 iniciou o consolidado, conforme [registro de origem](dados/origem.json). A [auditoria](operacao/evidencias.md) confere todo esse histórico. A renovação semanal verifica competências sobrepostas.
 
+- O [Focus do BCB](https://dadosabertos.bcb.gov.br/dataset/expectativas-mercado) registra expectativas dos participantes. A série de medianas mensais segue a [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/).
 - O [SGS do Banco Central](https://dadosabertos.bcb.gov.br/) distribui as séries de juros, poupança, TR, atividade, preços e desemprego. O IBGE apura IPCA, INPC, IPCA-15 e PNAD. O IPCA é confrontado com os [números-índice do IBGE](https://sidra.ibge.gov.br/tabela/1737). IGP-M, IGP-DI e INCC-M vêm da FGV. O IPC-Fipe mede preços em São Paulo. Consulte os [códigos de origem](config/complementos.json).
 - Ibovespa, IDIV e S&P 500 em reais são retornos de referência declarados nas [lâminas da CVM](https://dados.cvm.gov.br/dataset/fi-doc-lamina), sob [ODbL](https://opendatacommons.org/licenses/odbl/1-0/). O arquivo exclui cadastros e cotas de fundos. A variante em reais já inclui câmbio e não discrimina dividendos. Nenhum provento é somado à parte.
-- O [IFIX da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm) permanece indisponível nas matrizes da [issue 1](https://github.com/jcempro/indices/issues/1) até comprovar histórico e direitos de distribuição. Há 16 séries disponíveis. A migração do consumidor exige validação própria.
+- O [IFIX da B3](https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm) permanece indisponível nas matrizes da [issue 1](https://github.com/jcempro/indices/issues/1) até comprovar histórico e direitos de distribuição. Há 27 séries disponíveis. A migração do consumidor exige validação própria.
 
 ## Contribuir
 

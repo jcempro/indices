@@ -1,3 +1,4 @@
+import { razao, mediaNivel } from './calculo.ts';
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import {
 	dataMes,
@@ -16,16 +17,16 @@ export const nomes: Record<string, string> = {
 	...cfg.adicionais,
 };
 export const metodo = (id: string) =>
-	id === 'pnad' ? 'média de níveis'
-	: id === 'ibc' ? 'razão de níveis'
+	mediaNivel(id) ? 'média de níveis'
+	: razao(id) ? 'razão de níveis'
 	: 'retorno composto';
 export function agregar(id: string, x: number[]) {
 	exigir(
-		x.every(Number.isFinite) && x.length === (id === 'ibc' ? 13 : 12),
+		x.every(Number.isFinite) && x.length === (razao(id) ? 13 : 12),
 		'Bloco anual incompleto',
 	);
-	if (id === 'pnad') return media(x);
-	if (id === 'ibc') {
+	if (mediaNivel(id)) return media(x);
+	if (razao(id)) {
 		exigir(
 			x.every((v) => v > 0),
 			'Níveis inválidos',
@@ -51,7 +52,7 @@ export function modelos(
 			Object.keys(nomes).map((id) => {
 				const x = series[id],
 					esc = escala(id),
-					inicio = id === 'ibc' ? 121 : 120;
+					inicio = razao(id) ? 121 : 120;
 				const atraso = x ? Math.max(0, fim - mes(x.m)) : 0;
 				const deslocamento = x ? mes(x.m) - fim + atraso : -1;
 				if (
@@ -71,16 +72,15 @@ export function modelos(
 				const dados = x.a
 					.slice(fimSerie - inicio, fimSerie)
 					.map((v) => v / esc);
-				const bloco = id === 'ibc' ? 13 : 12;
+				const bloco = razao(id) ? 13 : 12;
 				const valores =
 					anual ?
 						datas.map((_, i) =>
 							agregar(id, dados.slice(i * 12, i * 12 + bloco)),
 						)
-					: id === 'ibc' ?
-						dados.slice(1).map((v, i) => v / dados[i] - 1)
-					:	dados;
-				const escalaSaida = anual || id === 'ibc' ? 1e12 : esc;
+					: razao(id) ? dados.slice(1).map((v, i) => v / dados[i] - 1)
+					: dados;
+				const escalaSaida = anual || razao(id) ? 1e12 : esc;
 				const serie = valores.map((v) => Math.round(v * escalaSaida));
 				exigir(
 					serie.every(Number.isSafeInteger),

@@ -71,6 +71,7 @@ if (main !== '142502fd7e149278f40cdc38a79e3215b3d85b7a') {
 		JSON.parse(anterior('api/v1/complementos.json').toString()),
 		Date.now(),
 		true,
+		true,
 	);
 	preservar(
 		{ d: anteriores, p: null, r: null },

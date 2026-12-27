@@ -25,7 +25,7 @@ const { catalogo, arquivos, dados, diagnosticos } = catalogar(
 );
 
 test('Cada código identifica a série, o provedor e somente o aprendizado efetivamente gerado', () => {
-	assert.equal(new Set(catalogo.map((c) => c.id)).size, 17);
+	assert.equal(new Set(catalogo.map((c) => c.id)).size, 28);
 	assert.equal(arquivos.size, 1 + Object.keys(dados).length);
 	for (const c of catalogo) {
 		const x = dados[c.id];
@@ -54,7 +54,9 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 				url.searchParams.get('dataFinal'),
 				'01/' + x.m.slice(5) + '/' + x.m.slice(0, 4),
 			);
-		} else assert.equal(c.fonte, cfg.provedores.cvm);
+		} else if (c.id === 'focus')
+			assert.equal(url.hostname, 'olinda.bcb.gov.br');
+		else assert.equal(c.fonte, cfg.provedores.cvm);
 		const { Machinelearning: perfil, ...historico } = JSON.parse(
 			JSON.stringify(arquivos.get(c.serie!)),
 		) as {
@@ -76,6 +78,9 @@ test('Cada código identifica a série, o provedor e somente o aprendizado efeti
 			assert.equal(c.perfil, c.serie + '#/Machinelearning');
 			assert.deepEqual(Object.keys(perfil).sort(), [
 				'desempenho',
+				...(['ptax', 'pnad', 'ibc', 'sp500'].includes(c.id) ?
+					['piloto']
+				:	[]),
 				'selecao',
 				'vence',
 			]);
@@ -120,7 +125,7 @@ test('IFIX sintético em memória completa as matrizes e treina sem alterar as d
 	const simulado = catalogar(novo, { ...extras, v: 1 });
 	assert.equal(
 		simulado.catalogo.filter((c) => c.aprendizado).length,
-		17,
+		28,
 	);
 	for (const [id, x] of Object.entries(dados)) {
 		assert.deepEqual(simulado.dados[id], x);
@@ -216,7 +221,7 @@ test('Duas matrizes compactas com janelas completas, calendários e estatística
 	for (const [nome, m] of Object.entries(matrizes)) {
 		const n = nome === 'mensal' ? 120 : 10;
 		assert.equal(m.datas.length, n);
-		assert.equal(Object.keys(m.indicadores).length, 17);
+		assert.equal(Object.keys(m.indicadores).length, 28);
 		for (const c of catalogo) {
 			const x = m.indicadores[c.id];
 			if (!c.disponivel) {

@@ -1,3 +1,4 @@
+import { razao, mediaNivel } from './calculo.ts';
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import fontes from '../config/complementos.json' with { type: 'json' };
 import { dataMes, mes, fechado, exigir, escala } from './calculo.ts';
@@ -9,6 +10,47 @@ export type Extras = {
 	h: string;
 };
 type Linha = { data: string; valor: string; dataFim?: string };
+export function urlFocus(inicio: number, fim: number) {
+	const filtro =
+		"Indicador eq 'IPCA' and Suavizada eq 'N' and baseCalculo eq 0 and Data ge '" +
+		dataMes(inicio) +
+		"-01' and Data lt '" +
+		dataMes(fim + 1) +
+		"-01'";
+	return (
+		cfg.provedores.focus +
+		'?$filter=' +
+		encodeURIComponent(filtro).replaceAll("'", '%27') +
+		'&$select=Data,Mediana&$orderby=Data%20asc&$format=json'
+	);
+}
+export function lerFocus(
+	registros: { Data: string; Mediana: number }[],
+	inicio: number,
+	fim: number,
+): Linha[] {
+	const ultimas = new Map<number, Linha>();
+	let anterior = '';
+	for (const { Data, Mediana } of registros) {
+		exigir(
+			/^\d{4}-\d\d-\d\d$/.test(Data) &&
+				Data > anterior &&
+				new Date(Data).toISOString().slice(0, 10) === Data &&
+				Number.isFinite(Mediana),
+			'Registro Focus inválido',
+		);
+		const n = mes(Data.slice(0, 7));
+		exigir(n >= inicio && n <= fim, 'Focus fora do período');
+		ultimas.set(n, { data: dataBCB(n), valor: String(Mediana) });
+		anterior = Data;
+	}
+	exigir(
+		ultimas.size === fim - inicio + 1 &&
+			Number(anterior.slice(-2)) >= 24,
+		'Focus incompleto',
+	);
+	return [...ultimas.values()];
+}
 export function lerSGS(
 	id: string,
 	linhas: Linha[],
@@ -30,7 +72,7 @@ export function lerSGS(
 			typeof valor === 'string' && /^-?\d+(\.\d+)?$/.test(valor),
 			'Número inválido',
 		);
-		const v = (Number(valor) * escala(id)) / (id === 'ibc' ? 1 : 100);
+		const v = (Number(valor) * escala(id)) / (razao(id) ? 1 : 100);
 		exigir(
 			Math.abs(v - Math.round(v)) < 1e-6,
 			'Escala incompatível ' + valor,
@@ -48,16 +90,25 @@ export function validarExtras(
 	x: Extras,
 	agora = Date.now(),
 	historico = false,
+	anterior = false,
 ) {
 	exigir(
 		x.v === 1 && x.h === hash({ v: x.v, series: x.series }),
 		'Integridade complementar',
 	);
+	const ids =
+		(
+			anterior &&
+			x.h ===
+				'158f4d57faba715495e9a710cb27d2dfbed51e7a964c27d61a94680a86bcfb88'
+		) ?
+			Object.keys(x.series)
+		:	Object.keys(fontes);
 	exigir(
-		Object.keys(x.series).length === Object.keys(fontes).length,
+		Object.keys(x.series).length === ids.length,
 		'Catálogo divergente',
 	);
-	for (const id of Object.keys(fontes)) {
+	for (const id of ids) {
 		const s = x.series[id];
 		exigir(
 			s &&
@@ -73,15 +124,15 @@ export function validarExtras(
 		);
 		exigir(
 			Array.isArray(s.a) &&
-				s.a.length >= (id === 'ibc' ? 121 : 120) &&
+				s.a.length >= (razao(id) ? 121 : 120) &&
 				s.a.every(
 					(v) =>
 						Number.isSafeInteger(v) &&
-						(id === 'ibc' ?
+						(razao(id) ?
 							v > 0
 						:	v > -escala(id) &&
 							v <= escala(id) &&
-							(id !== 'pnad' || v >= 0)),
+							(!mediaNivel(id) || v >= 0)),
 				),
 			'Amostra inválida ' + id,
 		);

@@ -1,3 +1,6 @@
+import { razao, mediaNivel } from './calculo.ts';
+import { preparar, projetar } from './cruzamento.ts';
+import experimento from '../config/pilotos.json' with { type: 'json' };
 import cfg from '../config/indicadores.json' with { type: 'json' };
 import coleta from '../config/coleta.json' with { type: 'json' };
 import fontes from '../config/complementos.json' with { type: 'json' };
@@ -7,7 +10,7 @@ import { selecionar, tolerancia } from './selecao.ts';
 import { urlSGS } from './fontes.ts';
 import { metodo, nomes } from './modelos.ts';
 import { todas, type validarEntrega } from './pacote.ts';
-import { type Extras } from './complementos.ts';
+import { urlFocus, type Extras } from './complementos.ts';
 
 type Selecao = ReturnType<typeof selecionar>;
 
@@ -51,6 +54,7 @@ export function catalogar(
 	extras: Extras,
 ) {
 	const dados = { ...extras.series, ...todas(pacote) };
+	const base = preparar(dados);
 	const arquivos = new Map<string, unknown>();
 	const selecoes: Record<string, Selecao> = {};
 	const indices: Indices = {};
@@ -59,7 +63,10 @@ export function catalogar(
 		const x = dados[id];
 		const extra = fontes[id as keyof typeof fontes];
 		const bolsa = Object.hasOwn(cfg.bolsas, id);
-		const sgs = extra?.sgs ?? (bolsa ? null : Number(id));
+		const sgs =
+			extra ? extra.sgs
+			: bolsa ? null
+			: Number(id);
 		const origem =
 			bolsa ? 'CVM · ODbL' : (extra?.origem ?? 'BCB · SGS');
 		const produtor =
@@ -69,6 +76,7 @@ export function catalogar(
 		const canal = bolsa ? 'CVM' : 'BCB';
 		const fonte =
 			!x ? null
+			: id === 'focus' ? urlFocus(mes(x.m), mes(x.m))
 			: sgs === null ? cfg.provedores.cvm
 			: urlSGS(sgs, mes(x.m) - 1, mes(x.m));
 		const serie = x ? 'api/v1/series/' + id + '.json' : null;
@@ -89,15 +97,29 @@ export function catalogar(
 			};
 			const valores = x.a.map((v) => v / unidade);
 			const taxas =
-				id === 'ibc' ?
+				razao(id) ?
 					valores.slice(1).map((v, i) => v / valores[i] - 1)
 				:	valores;
 			const janelas =
-				extra ? treinarJanelas(taxas, id === 'pnad') : auditoria[id];
+				extra ? treinarJanelas(taxas, mediaNivel(id)) : auditoria[id];
 			const selecao = selecionar(id, taxas, x.m);
 			selecoes[id] = selecao;
 			diagnosticos[id] = janelas;
 			const resumo = resumirTeste(selecao);
+			const prazos =
+				experimento.perfis[id as keyof typeof experimento.perfis];
+			const piloto =
+				dados.ptax &&
+				prazos?.map((perfil) => ({
+					...perfil,
+					valor: projetar(
+						base,
+						id,
+						base[id].x.length,
+						perfil.prazo,
+						perfil.metodo,
+					),
+				}));
 			indices[id] = resumo;
 			const {
 				versao,
@@ -116,6 +138,16 @@ export function catalogar(
 				a: x.a,
 				Machinelearning: {
 					vence: x.t + cfg.validadeMs,
+					...(piloto?.length ?
+						{
+							piloto: {
+								versao: 1,
+								emValidacao: true,
+								unidadeErro: 'pp',
+								estimativas: piloto,
+							},
+						}
+					:	{}),
 					selecao: {
 						versao,
 						unidade: unidadeEstimativa,
@@ -135,8 +167,21 @@ export function catalogar(
 			disponivel: !!x,
 			origem,
 			...(sgs === null ? {} : { sgs }),
-			...(id === 'ibc' ?
-				{ unidade: 'nível na série, variação nas matrizes' }
+			...(id === 'focus' ?
+				{
+					unidade:
+						'fração, mediana Focus IPCA 12 meses, última pesquisa do mês',
+					natureza: 'expectativa de mercado',
+					licenca: 'ODbL 1.0',
+				}
+			:	{}),
+			...(razao(id) ?
+				{
+					unidade:
+						id === 'ptax' ?
+							'R$/US$ na série, variação nas matrizes'
+						:	'nível na série, variação nas matrizes',
+				}
 			:	{}),
 			aprendizado: !!perfil,
 			produtor,
