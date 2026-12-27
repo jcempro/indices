@@ -1,5 +1,7 @@
 name: Atualizar índices e publicar o Pages
 on:
+  push:
+    branches: [dev]
   schedule:
     - cron: '0 10 * * 4'
   workflow_dispatch:
@@ -10,9 +12,34 @@ on:
         default: true
 permissions: {}
 concurrency:
-  group: indices-pages
+  group: indices-pages-${{ github.ref }}
   cancel-in-progress: false
 jobs:
+  testes:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verificar contratos e clientes sem publicar
+        run: |
+          set -euo pipefail
+          cp operacao/dependencias.json package-lock.json
+          npm ci --ignore-scripts --no-fund --no-audit
+          npm run check
+          git show origin/main:indicadores.json > dados/indicadores.json
+          git show origin/main:api/v1/complementos.json > dados/complementos.json
+          npm run build:site -- __tmp__preview origin/main
+          node scripts/testar-legado.mjs __tmp__preview
+          node scripts/testar-worker.mjs __tmp__preview
   validar:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
@@ -87,7 +114,10 @@ jobs:
           for tentativa in {1..25}; do
             sleep 20
             if test "$(gh api repos/$GITHUB_REPOSITORY/pages/builds/latest --jq '.commit + " " + .status')" = "$REVISAO built"; then
-              for arquivo in index.html indicadores.json api/v1/{mensal,anual,complementos}.json dist/{indices.json,run.js}; do
+              gh api "repos/$GITHUB_REPOSITORY/contents/api/v1/aprendizado?ref=$REVISAO" --jq '.[].path' > perfis
+              test -s perfis
+              mapfile -t arquivos < perfis
+              for arquivo in index.html estilo.css lab.js demo.js indicadores.json api/v1/{constantes,mensal,anual,complementos}.json dist/{indices.json,run.js} "${arquivos[@]}"; do
                 gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$arquivo?ref=$REVISAO" > esperado
                 curl -fsS --retry 3 "https://indices.jcem.pro/$arquivo?v=$REVISAO" > recebido
                 cmp esperado recebido
