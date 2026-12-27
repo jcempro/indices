@@ -1,0 +1,1 @@
+Acrescente aprendizado a todos os itens.
