@@ -1,6 +1,6 @@
 # Estudos e fronteiras de uso
 
-Pelo [adendo 17](../.ia.rules/state/requests/FT-001/adendo-17.md), `Machinelearning.desempenho` v1 contém `versao`, `unidade` (pp) e `indices`. O catálogo reúne todos os IDs com aprendizado e a série apenas o seu. Cada entrada resume o teste histórico da regra de seleção, com número de decisões `n`, última origem `fim` e chaves de prazo em meses. Para cada prazo, publicar MAE da regra (`mae`), MAE da referência (`base`) e erro médio assinado (`vies`) em pontos percentuais. Calcular `ganho` em fração como 1 − MAE da regra / MAE da referência antes de arredondar os quatro valores a seis casas. Sem teste, entrada nula. Com denominador zero, ganho nulo. Não inferir probabilidade de acerto.
+Pelos adendos [17](../.ia.rules/state/requests/FT-001/adendo-17.md) e [18](../.ia.rules/state/requests/FT-001/adendo-18.md), `Machinelearning.desempenho` v1 contém `versao`, `unidade` (pp) e `indices`. O catálogo reúne todos os IDs com aprendizado e a série apenas o seu. Cada entrada resume o teste da regra com número de decisões `n` e chaves de prazo em meses. Publicar por prazo só o erro absoluto médio em pontos percentuais (`mae`), o ganho relativo (`ganho` = 1 − MAE da regra / MAE da referência) e `acertos`, contagem de previsões iguais ao observado em percentual com duas casas, na precisão da tabela. Arredondar MAE e ganho a seis casas após calcular. Sem teste, entrada nula. Com denominador zero, ganho nulo. Não inferir probabilidade de acerto. Conservar diagnósticos completos, janelas e critérios na validação e demonstrar a comparação no site sem repetir o detalhamento nos JSONs.
 
 ## Modelos da issue 1 e I5–9
 
@@ -24,7 +24,7 @@ Produzir por série e janela o desvio populacional de log-retornos limitados, MA
 
 ### Seleção por indicador e avaliação pública
 
-O [adendo 09](../.ia.rules/state/requests/FT-001/adendo-09.md) acrescenta `selecao` versionada a cada perfil individual. Manter intactos o consolidado, `janelas` e a avaliação AR(1) anterior. Comparar previsões de 1 e 12 meses no mesmo alvo e nas mesmas origens. Usar as quatro janelas, limitadas ao passado disponível, com pelo menos 60 observações anteriores a cada origem. A referência é a média histórica no espaço do treino. O generalista aplica o sinal AR(1) dissipado. Fixar antes da avaliação uma alternativa por família.
+O [adendo 09](../.ia.rules/state/requests/FT-001/adendo-09.md) acrescenta `selecao` versionada a cada perfil individual. Manter intactos o consolidado, as janelas de treino e a avaliação AR(1) anterior. Comparar previsões de 1 e 12 meses no mesmo alvo e nas mesmas origens. Usar as quatro janelas, limitadas ao passado disponível, com pelo menos 60 observações anteriores a cada origem. A referência é a média histórica no espaço do treino. O generalista aplica o sinal AR(1) dissipado. Fixar antes da avaliação uma alternativa por família.
 
 - Juros, TR e poupança usam média exponencial com meia-vida de três meses.
 - Bolsa usa média atenuada pelo fator média² / (média² + variância populacional / n), zero se o denominador for nulo.
