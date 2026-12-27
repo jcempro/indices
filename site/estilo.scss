@@ -120,7 +120,13 @@ th {
 }
 .intro {
 	font-size: clamp(16px, 1.5vw, 20px);
-	margin-bottom: 32px;
+	max-width: 92ch;
+}
+.demo {
+	margin: 2rem 0 0.8rem;
+}
+strong {
+	color: var(--ink);
 }
 section {
 	margin-top: 60px;
@@ -223,6 +229,25 @@ td:first-child,
 th:first-child {
 	text-align: left;
 }
+tbody th {
+	font: inherit;
+}
+tbody small {
+	display: none;
+}
+tbody a {
+	display: inline-block;
+	min-height: 1.5rem;
+}
+td:last-child a + a {
+	margin-left: 1rem;
+}
+code {
+	overflow-wrap: anywhere;
+}
+pre code {
+	white-space: pre-wrap;
+}
 pre {
 	overflow: auto;
 	font: 14px/1.75 monospace;
@@ -267,6 +292,23 @@ details p {
 	th:nth-child(2) {
 		display: none;
 	}
+	tbody small {
+		display: block;
+	}
+	td:last-child a {
+		display: block;
+		width: fit-content;
+		margin-left: auto;
+	}
+	td:last-child a + a {
+		margin: .35rem 0 0 auto;
+	}
+	th:first-child {
+		overflow-wrap: anywhere;
+	}
+	td:last-child {
+		width: 7em;
+	}
 	th {
 		font-size: 12px;
 	}
@@ -296,8 +338,12 @@ details p {
 	}
 }
 @media (max-width: 380px) {
-	nav a:nth-child(3) {
-		display: none;
+	header {
+		align-items: flex-start;
+		flex-direction: column;
+	}
+	nav {
+		width: 100%;
 	}
 	.periodos button {
 		padding: 6px;

@@ -8,6 +8,10 @@ const tema = document.querySelector<HTMLButtonElement>('#tema')!;
 function aplicar(claro: boolean) {
 	document.documentElement.classList.toggle('claro', claro);
 	tema.textContent = claro ? '☾' : '☼';
+	tema.setAttribute(
+		'aria-label',
+		claro ? 'Usar tema escuro' : 'Usar tema claro',
+	);
 }
 tema.hidden = false;
 try {
@@ -59,7 +63,7 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 		<article>
 			<div class="controles">
 				<label>
-					Calcular no navegador
+					Explorar indicador
 					<select
 						value={id}
 						onChange={(e) => {
@@ -72,11 +76,16 @@ function Laboratorio({ dados }: { dados: Record<string, Serie> }) {
 						))}
 					</select>
 				</label>
-				<div class="periodos">
+				<div
+					class="periodos"
+					role="group"
+					aria-label="Período do gráfico"
+				>
 					{cfg.janelas
-						.filter((k) => k <= x.a.length)
+						.filter((k) => k <= x.a.length - (id === 'ibc' ? 1 : 0))
 						.map((k) => (
 							<button
+								aria-label={k + ' meses'}
 								aria-pressed={k === n}
 								onClick={() => periodo(k)}
 							>

@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import {
 	readFileSync,
+	rmSync,
 	writeFileSync,
 	readdirSync,
 	lstatSync,
@@ -8,7 +9,8 @@ import {
 import { resolve, join } from 'node:path';
 import { randomUUID } from 'node:crypto';
 import { strict as assert } from 'node:assert';
-import { validarEntrega, preservar, todas } from '../motor/pacote.ts';
+import { catalogar } from '../motor/catalogo.ts';
+import { validarEntrega, preservar } from '../motor/pacote.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { modelos } from '../motor/modelos.ts';
 import { validarTR } from '../site/consulta-legada.ts';
@@ -19,6 +21,9 @@ const env = {
 	...process.env,
 	GIT_INDEX_FILE: resolve('__tmp__index-' + randomUUID()),
 };
+process.once('exit', () =>
+	rmSync(env.GIT_INDEX_FILE, { force: true }),
+);
 const executar = (args: string[], input?: Buffer | string) =>
 	execFileSync('git', args, { input, env, windowsHide: true });
 const git = (...args: string[]) => executar(args).toString().trim();
@@ -39,8 +44,10 @@ const pasta = readFileSync('__tmp__pages.txt', 'utf8').trim();
 assert.match(pasta, /^__tmp__pages-[a-f0-9-]{36}$/);
 const ler = (nome: string) => readFileSync(join(pasta, nome));
 const json = (nome: string) => JSON.parse(ler(nome).toString());
-const pacote = validarEntrega(ler('indicadores.json')).pacote;
-const extras = validarExtras(json('api/v1/complementos.json'));
+const entrega = validarEntrega(ler('indicadores.json'));
+const { pacote } = entrega;
+const complementos = json('api/v1/complementos.json');
+const extras = validarExtras(complementos);
 const tr = validarTR(json('dist/indices.json'));
 const anterior = (nome: string) =>
 	executar(['show', main + ':' + nome]);
@@ -83,7 +90,6 @@ const arquivos = [
 	'dist/indices.json',
 	'dist/indices-v1.json',
 	'assets/js/main.js',
-	'api/v1/constantes.json',
 	'api/v1/complementos.json',
 	'api/v1/mensal.json',
 	'api/v1/anual.json',
@@ -91,21 +97,13 @@ const arquivos = [
 const modelo = modelos(pacote, pacote.d[433].m, extras);
 for (const k of ['mensal', 'anual'] as const)
 	assert.deepEqual(json('api/v1/' + k + '.json'), modelo[k]);
-for (const [id, x] of Object.entries({
-	...extras,
-	...todas(pacote),
-})) {
-	const path = 'api/v1/series/' + id + '.json';
+const { arquivos: recursos, catalogo } = catalogar(
+	entrega,
+	complementos,
+);
+for (const [path, esperado] of recursos) {
 	arquivos.push(path);
-	const serie = json(path);
-	assert.deepEqual(serie.a, x.a);
-	assert.equal(serie.t, x.t);
-	assert.equal(serie.m, x.m);
-	if (Object.hasOwn(pacote.o, id)) {
-		const perfil = 'api/v1/aprendizado/' + id + '.json';
-		arquivos.push(perfil);
-		assert.equal(json(perfil).controle, pacote.h);
-	}
+	assert.equal(ler(path).toString(), JSON.stringify(esperado), path);
 }
 const lista = readdirSync(pasta, {
 	recursive: true,
@@ -115,7 +113,31 @@ const lista = readdirSync(pasta, {
 	.map((f) => f.replaceAll('\\', '/'));
 assert.deepEqual(lista.sort(), arquivos.sort());
 assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
-assert(ler('index.html').includes(pacote.h));
+const html = ler('index.html').toString();
+assert(html.includes(pacote.h) && html.includes(complementos.h));
+assert(!html.includes('{{'));
+const linhas = html.match(/<tr><th scope="row">.*?<\/tr>/g) ?? [];
+assert.equal(
+	linhas.length,
+	catalogo.filter((c) => c.disponivel).length,
+);
+for (const c of catalogo) {
+	if (!c.serie) {
+		if (c.documentacao) assert(html.includes(c.documentacao));
+		continue;
+	}
+	const linha = linhas.find((l) =>
+		l.includes('href="' + c.serie + '"'),
+	);
+	assert(
+		linha?.includes(
+			'href="' + c.fonte!.replaceAll('&', '&amp;') + '"',
+		),
+		c.id,
+	);
+	assert.equal(linha?.includes('>Aprendizado</a>'), c.aprendizado);
+	if (c.perfil) assert(linha?.includes('href="' + c.perfil + '"'));
+}
 const entradas = new Map<string, Buffer>();
 for (const path of arquivos) {
 	assert(lstatSync(join(pasta, path)).isFile());
@@ -130,7 +152,7 @@ entradas.set('LICENSE', anterior('LICENSE'));
 entradas.set(
 	'README.md',
 	Buffer.from(
-		'# Índices econômicos\n\n[Site e API](https://indices.jcem.pro/) · [Código, contratos e testes](https://github.com/jcempro/indices/tree/' +
+		'# API estática de indicadores econômicos\n\nArquivos JSON compactos, atualizados semanalmente a partir de fontes oficiais e reconhecidas. Os provedores apuram os índices. Esta API consolida os dados e prepara estatísticas. Só o aprendizado ajusta modelos ao histórico.\n\n[Catálogo e fontes](https://indices.jcem.pro/api/v1/constantes.json) · [IPCA mensal](https://indices.jcem.pro/api/v1/series/433.json) · [Documentação e demonstração](https://indices.jcem.pro/) · [Código, contratos e testes](https://github.com/jcempro/indices/tree/' +
 			fonte +
 			') · [Desenvolvimento](https://github.com/jcempro/indices/tree/dev)\n\nEsta branch contém a publicação verificada do GitHub Pages.\n',
 	),

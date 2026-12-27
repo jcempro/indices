@@ -1,4 +1,8 @@
 {
+  "produtores": {
+    "195": "BCB", "433": "IBGE", "4390": "BCB", "4391": "B3",
+    "ibov": "B3", "idiv": "B3", "ifix": "B3", "sp500": "S&P Dow Jones Indices"
+  },
   "http": {
     "json": { "bytes": 131072, "prazoMs": 10000 },
     "zip": { "bytes": 8388608, "prazoMs": 30000 },

@@ -7,11 +7,10 @@ import {
 import { execFileSync } from 'node:child_process';
 import { build, transform, stop } from 'esbuild';
 import { join, resolve } from 'node:path';
-import cfg from '../config/indicadores.json' with { type: 'json' };
-import { validarEntrega, todas } from '../motor/pacote.ts';
-import { escala, exigir } from '../motor/calculo.ts';
-import { modelos, nomes, metodo, agregar } from '../motor/modelos.ts';
-import fontes from '../config/complementos.json' with { type: 'json' };
+import { catalogar } from '../motor/catalogo.ts';
+import { validarEntrega } from '../motor/pacote.ts';
+import { exigir } from '../motor/calculo.ts';
+import { modelos, agregar } from '../motor/modelos.ts';
 import { validarExtras } from '../motor/complementos.ts';
 import { validarClientes } from '../motor/legado.ts';
 import { validarTR } from '../site/consulta-legada.ts';
@@ -22,12 +21,16 @@ exigir(
 	'Informe pacote e destino novo',
 );
 exigir(['HEAD', 'origin/main'].includes(ref), 'Referência inválida');
-const { pacote, auditoria } = validarEntrega(readFileSync(arquivo));
+const entrega = validarEntrega(readFileSync(arquivo));
+const { pacote } = entrega;
 const complementos = JSON.parse(
 	readFileSync('dados/complementos.json', 'utf8'),
 );
 const extras = validarExtras(complementos);
-const dados = { ...extras, ...todas(pacote) };
+const { dados, arquivos, catalogo } = catalogar(
+	entrega,
+	complementos,
+);
 const revisao = execFileSync(
 	'git',
 	['rev-parse', '--verify', ref + '^{commit}'],
@@ -41,7 +44,8 @@ const legado = (arquivo: string) =>
 const clientes = validarClientes(legado);
 const arquivoTR =
 	(
-		(process.env.GITHUB_ACTIONS === 'true'||process.env.TR_CONFERIDA==='1') &&
+		(process.env.GITHUB_ACTIONS === 'true' ||
+			process.env.TR_CONFERIDA === '1') &&
 		existsSync('__tmp__tr-conferida.json')
 	) ?
 		readFileSync('__tmp__tr-conferida.json')
@@ -114,7 +118,7 @@ gravar(
 		'\n}',
 );
 gravar('dist/indices.json', arquivoTR);
-gravar('dist/indices-v1.json',legado('dist/indices.json'));
+gravar('dist/indices-v1.json', legado('dist/indices.json'));
 gravar('.nojekyll', '');
 gravar('CNAME', legado('CNAME'));
 const demo = legado('index.html').toString();
@@ -130,31 +134,8 @@ gravar(
 gravar('indicadores.json', JSON.stringify(pacote));
 json('complementos', complementos);
 const corte = dados['433'].m;
-const catalogo = Object.entries(nomes).map(([id, nome]) => ({
-	id,
-	nome,
-	escala: escala(id),
-	metodo: metodo(id),
-	disponivel: Object.hasOwn(dados, id),
-	origem:
-		Object.hasOwn(cfg.bolsas, id) ? 'CVM · ODbL'
-		: Object.hasOwn(cfg.sgs, id) ? 'BCB · SGS'
-		: (fontes[id as keyof typeof fontes]?.origem ?? null),
-	...(Object.hasOwn(fontes, id) ?
-		{ sgs: fontes[id as keyof typeof fontes].sgs }
-	:	{}),
-	...(id === 'ibc' ?
-		{ unidade: 'nível na série, variação nas matrizes' }
-	:	{}),
-	aprendizado: Object.hasOwn(auditoria, id),
-}));
-json('constantes', {
-	versao: 1,
-	unidade: 'fração',
-	validadeMs: cfg.validadeMs,
-	provedores: cfg.provedores,
-	catalogo,
-});
+for (const [nome, conteudo] of arquivos)
+	gravar(nome, JSON.stringify(conteudo));
 for (const [chave, modelo] of Object.entries(
 	modelos(pacote, corte, extras),
 ))
@@ -167,61 +148,35 @@ const pct = (n: number) =>
 	});
 const linhas = catalogo
 	.filter((c) => c.disponivel)
-	.map(({ id, nome, origem, escala }) => {
-		const { m, t, a } = dados[id],
-			meta = {
-				versao: 1,
-				id,
-				origem,
-				m,
-				t,
-				controle: extras[id] ? complementos.h : pacote.h,
-			};
-		json('series/' + id, { ...meta, escala, a });
-		if (auditoria[id])
-			json('aprendizado/' + id, {
-				...meta,
-				metodo: cfg.treino,
-				vence: t + cfg.validadeMs,
-				medidas: [
-					'MAE',
-					'excessos',
-					'excesso médio',
-					'viés',
-					'mínimo',
-					'máximo',
-				],
-				janelas: auditoria[id],
-			});
-		const valores = a
-			.slice(id === 'ibc' ? -13 : -12)
-			.map((v) => v / escala);
-		const ultimo =
-			id === 'ibc' ?
-				valores.at(-1)! / valores.at(-2)! - 1
-			:	valores.at(-1)!;
-		return (
-			'<tr><td><a href="api/v1/series/' +
-			id +
-			'.json">' +
-			nome +
-			'</a></td><td>' +
-			m +
-			'</td><td>' +
-			pct(ultimo) +
-			'</td><td>' +
-			pct(agregar(id, valores)) +
-			'</td><td>' +
-			(auditoria[id] ?
-				'<a href="api/v1/aprendizado/' +
-				id +
-				'.json" aria-label="Perfil de ' +
-				nome +
-				'">JSON</a>'
-			:	'—') +
-			'</td></tr>'
-		);
-	})
+	.map(
+		({
+			id,
+			nome,
+			escala,
+			serie,
+			perfil,
+			fonte,
+			produtor,
+			canal,
+			sgs,
+		}) => {
+			const { m, a } = dados[id];
+			const titulo = nome.replaceAll('&', '&amp;');
+			const linkFonte = fonte!.replaceAll('&', '&amp;');
+			const identificacao = (
+				sgs ?
+					produtor + ' · SGS ' + sgs
+				:	produtor + ' · ' + canal).replaceAll('&', '&amp;');
+			const valores = a
+				.slice(id === 'ibc' ? -13 : -12)
+				.map((v) => v / escala);
+			const ultimo =
+				id === 'ibc' ?
+					valores.at(-1)! / valores.at(-2)! - 1
+				:	valores.at(-1)!;
+			return `<tr><th scope="row"><a href="${serie}" aria-label="${titulo} · série mensal">${titulo}</a><small>${m}</small></th><td>${m}</td><td>${pct(ultimo)}</td><td>${pct(agregar(id, valores))}</td><td><a href="${linkFonte}" aria-label="Fonte de ${titulo} · ${identificacao}">Fonte</a>${perfil ? '<a href="' + perfil + '" aria-label="Aprendizado de ' + titulo + '">Aprendizado</a>' : ''}</td></tr>`;
+		},
+	)
 	.join('');
 const html = readFileSync('site/index.html', 'utf8')
 	.replace(
@@ -238,10 +193,22 @@ const html = readFileSync('site/index.html', 'utf8')
 		'{{faltantes}}',
 		catalogo
 			.filter((c) => !c.disponivel)
-			.map((c) => c.nome)
-			.join(', '),
+			.map(
+				(c) =>
+					(c.documentacao ?
+						'<a href="' + c.documentacao + '">' + c.nome + '</a>'
+					:	c.nome) +
+					' ainda não tem série com histórico e permissão de redistribuição verificados. ',
+			)
+			.join(''),
 	);
 gravar('index.html', html);
+for (const nome of ['mensal', 'anual'])
+	console.log(
+		nome,
+		readFileSync(join(out, 'api/v1/' + nome + '.json')).length,
+		'bytes',
+	);
 gravar(
 	'404.html',
 	'<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Endereço indisponível</title><link rel="stylesheet" href="/estilo.css"><main><h1>Endereço indisponível</h1><a href="/">Consultar os indicadores</a></main></html>',
