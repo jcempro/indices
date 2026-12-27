@@ -1,5 +1,11 @@
 # Dados e fronteiras
 
+## Descoberta e procedência
+
+O catálogo v1 DEVE distinguir produtor, canal de obtenção, referência externa, série e aprendizado. Para cada série informar caminhos reais, competência, coleta, escala, método e unidade. Ausência de recurso implica caminho nulo. A data da coleta não representa a divulgação pelo produtor nem a implantação. Somente o aprendizado ajusta modelos ao passado, inclusive os perfis resumidos em `o`. Conversão de escala, variações, estatísticas e agregações são determinísticas e independem desse ajuste.
+
+Preservar os campos v1. Ampliar o catálogo por adição. Conferir catálogo, séries, perfis e matrizes completos contra a mesma base antes de promover. Medir bytes em UTF-8 em cada montagem. Documentar ordens, arredondamento, defasagem e limites de representação sem transformar estimativas em garantias.
+
 ## Catálogo complementar da issue 1
 
 Manter as sete séries do corte v1 sem ampliar d. Integrar as demais nos modelos, catálogo e arquivos por série. INPC e IPCA-15 usam IBGE nacional, tabelas 1736/44 e 3065/355. Desemprego PNAD 6381/4099 representa a taxa observada no trimestre móvel encerrado no mês. IBC-Br 24363 usa nível mensal sem ajuste sazonal e razão de extremos. TR SGS 226 usa o período iniciado no dia primeiro. FGV IGP-M, IGP-DI e INCC-M e IPC-Fipe usam variações mensais identificadas, confrontadas com Ipeadata. Manter dados defasados datados, sem extrapolar o mês nem truncar a janela alheia. Informar corte comum e data por série. Para IFIX, exigir série identificada e licença compatível. Não usar como substituto índice de outro ativo.

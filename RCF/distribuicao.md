@@ -1,5 +1,9 @@
 # Distribuição e aceite
 
+Site, README de desenvolvimento e apresentação de main DEVEM priorizar a API, acesso direto e atualização semanal. Cada linha oferece observações e fonte identificada. Oferecer Aprendizado apenas com perfil real. Ausência de série exige motivo e documentação pertinente. Manter navegação, tema, gráfico, controles nativos rotulados e foco visível, inclusive com teclado e largura de 320 pixels CSS. Sem script ou sob falha manter tabela, documentação e downloads. Só exibir indicadores de estado com evidência vigente.
+
+Centralizar parâmetros de aquisição compartilhados em config, inclusive limites, endereços e rótulos lidos pelo extrator Python isolado. Preservar a base mais recente de main em builds assistidos e automáticos. Conferir a entrega pública por conteúdo e origem após implantação.
+
 TR em /dist/indices.json segue o método de src/indices/tr.ts da revisão 45447ad. Consultar SGS 226 com datas DD/MM/AAAA. Calcular a média de todos os aniversários por mês de início e compor 12 meses incluindo o corrente, com arredondamento em porcentagem a duas casas na entrada, nas médias e no resultado. Dados insuficientes ou HTTP inválido mantêm a coleta anterior. O zero de contingência do bundle antigo não comprova nova observação. Manter os controles 142502f em /dist/indices-v1.json e /dist/run-v1.js. As matrizes e o consolidado são independentes desse cliente.
 
 O publish monta atomicamente o site e a API e conserva a última saída até validar a sucessora. Renovação em branch temporária. O Pages já configurado para a raiz de main recebe somente a entrega verificada, com revisão de origem vinculada. No modo de publicação por branch, o workflow de Pages do GitHub executa a implantação após integração verificada. Nenhuma geração de release ou transferência de segredo entre repositórios.
