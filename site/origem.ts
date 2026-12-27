@@ -43,7 +43,7 @@ export function origem(
 <small>IPCA de ${m}</small>
 <p>O IBGE apurou essa taxa. A API registra o valor divulgado, sem ajuste por modelo.</p>
 <a href="api/v1/series/433.json">Consultar a série</a></div>
-<div><h3>Cálculo histórico</h3>
+<div><h3>Cálculo com dados oficiais</h3>
 <strong>${percentual(media)}</strong>
 <small>Média mensal de ${dataMes(mes(m) - 11)} a ${m}</small>
 <p>A soma das 12 taxas mensais é ${percentual(soma(ano) / unidade, 2)}. Divida por 12 para conferir a média, sem inferência.</p>
