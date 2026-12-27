@@ -1,6 +1,6 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
-Adendos 15–21 publicados em 7c23c69, fonte 85dc9cd. Machinelearning por série, resumo de desempenho por indicador e prazo no catálogo, tolerância de 4%. 38 testes locais, 34 respostas idênticas, 23 JSONs com CORS e 16 rotas retiradas. IFIX e I30 pendentes. Preservar edições locais. Ver operacao/evidencias.md.
+Adendo 22 em .ia.rules/state/requests/FT-001. Corrigir Sobre com autoria, licença e créditos, preservar CPA e dados, testar e publicar. Manter adendos anteriores, edições locais e pendências de IFIX e I30.
 FT-002|tipo=normativa|criado_em=2026-12-22T18:14:40-03:00|nome=Contratos convergentes|escopo=Técnico|prioridade=alta|status=em desenvolvimento
 origem=#1,#2,I30|destino=RCF.md|etapa=2/2|tarefa=1/1
-Adendos 02–21 aplicados e verificados. Leitura histórica preservada. RCF/dados.md e RCF/estudos.md regem Machinelearning e aprovação relativa de 4%. Aguardar aceite. IFIX sem histórico redistribuível verificado.
+Adendo 22 em RCF/distribuicao.md. Especificar atribuição ao autor e a terceiros e distinguir as licenças do código e dos dados.
