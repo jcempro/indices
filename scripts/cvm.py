@@ -6,8 +6,11 @@ import io
 import json
 import sys
 import zipfile
+from pathlib import Path
 
-ROTULOS = {"IBOVESPA": "ibov", "SP500 BR": "sp500", "IDIV": "idiv", "IFIX": "ifix"}
+with (Path(__file__).resolve().parents[1] / "config" / "coleta.json").open(encoding="utf8") as arquivo:
+    CVM = json.load(arquivo)["cvm"]
+ROTULOS = CVM["rotulos"]
 
 
 def consenso(valores):
@@ -68,7 +71,7 @@ def confirmar_historico(linhas, rotulos, chave, ano, controle):
 def extrair(blob, corte, controle=None):
     ano, fim = int(corte[:4]), int(corte[4:])
     z = zipfile.ZipFile(io.BytesIO(blob))
-    if len(z.namelist()) != len(set(z.namelist())) or sum(i.file_size for i in z.infolist()) > 64 * 1024**2:
+    if len(z.namelist()) != len(set(z.namelist())) or sum(i.file_size for i in z.infolist()) > CVM["bytesExtraidos"]:
         raise ValueError("ZIP incompatível")
 
     def linhas(parte):

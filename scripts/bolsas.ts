@@ -1,4 +1,5 @@
 import { spawnSync } from 'node:child_process';
+import coleta from '../config/coleta.json' with { type: 'json' };
 import { dataMes, exigir } from '../motor/calculo.ts';
 import { baixar } from './http.ts';
 import type { Amostra } from '../motor/fontes.ts';
@@ -18,8 +19,8 @@ export async function bolsas(
 			'',
 		);
 		const zip = await baixar(
-			'https://dados.cvm.gov.br/dados/FI/DOC/LAMINA/DADOS/' +
-				(ano < 2019 ? 'HIST/' : '') +
+			coleta.cvm.base +
+				(ano < coleta.cvm.inicioDiretorioAtual ? 'HIST/' : '') +
 				'lamina_fi_' +
 				corte +
 				'.zip',
@@ -34,7 +35,11 @@ export async function bolsas(
 				corte,
 				...(controle ? [JSON.stringify(controle)] : []),
 			],
-			{ input: zip, timeout: 15000, windowsHide: true },
+			{
+				input: zip,
+				timeout: coleta.cvm.prazoExtracaoMs,
+				windowsHide: true,
+			},
 		);
 		exigir(p.status === 0, 'Falha CVM ' + p.stderr);
 		const amostras: Record<string, number[]> = JSON.parse(

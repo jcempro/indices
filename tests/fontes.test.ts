@@ -1,8 +1,33 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { mes } from '../motor/calculo.ts';
-import { cruzar, estender, normalizar } from '../motor/fontes.ts';
+import {
+	cruzar,
+	estender,
+	normalizar,
+	urlSGS,
+} from '../motor/fontes.ts';
+import { baixar } from '../scripts/http.ts';
+import coleta from '../config/coleta.json' with { type: 'json' };
+import cfg from '../config/indicadores.json' with { type: 'json' };
 import { agregar, modelos } from '../motor/modelos.ts';
+
+test('Configuração de coleta reproduz consultas datadas e os códigos da CVM', async () => {
+	assert.deepEqual(
+		Object.values(coleta.cvm.rotulos).sort(),
+		Object.keys(cfg.bolsas).sort(),
+	);
+	for (const n of Object.values(coleta.sgs))
+		assert(Number.isSafeInteger(n) && n > 0);
+	const fim = mes('2026-01');
+	assert.equal(
+		urlSGS(433, fim - 1, fim),
+		'https://api.bcb.gov.br/dados/serie/bcdata.sgs.433/dados?formato=json&dataInicial=01/12/2025&dataFinal=01/01/2026',
+	);
+	assert.throws(() => urlSGS('433?', fim, fim));
+	assert.throws(() => urlSGS(433, fim, fim - 1));
+	await assert.rejects(baixar('http://localhost/'), /HTTPS/);
+});
 
 test('Aniversário, precisão e lacunas', () => {
 	const linha = {

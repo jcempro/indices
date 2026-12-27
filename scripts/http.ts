@@ -1,15 +1,18 @@
 import { createHash } from 'node:crypto';
 import { setTimeout as esperar } from 'node:timers/promises';
 import { exigir } from '../motor/calculo.ts';
+import coleta from '../config/coleta.json' with { type: 'json' };
+const { http } = coleta;
 export async function baixar(url: string, zip = false) {
-	const max = zip ? 8388608 : 131072;
+	exigir(new URL(url).protocol === 'https:', 'Origem sem HTTPS');
+	const { bytes: max, prazoMs } = zip ? http.zip : http.json;
 	for (let tentativa = 0; ; tentativa++) {
-		let pausa = 1000 * 2 ** tentativa;
+		let pausa = http.intervaloMs * 2 ** tentativa;
 		try {
 			const r = await fetch(url, {
 				redirect: 'error',
 				credentials: 'omit',
-				signal: AbortSignal.timeout(zip ? 30000 : 10000),
+				signal: AbortSignal.timeout(prazoMs),
 			});
 			if (!r.ok) {
 				const valor = r.headers.get('retry-after');
@@ -20,7 +23,8 @@ export async function baixar(url: string, zip = false) {
 							+valor * 1000
 						:	Date.parse(valor) - Date.now(),
 					);
-				if (r.status !== 429 && r.status < 500) tentativa = 2;
+				if (r.status !== 429 && r.status < 500)
+					tentativa = http.retentativas;
 				throw Error('HTTP ' + r.status);
 			}
 			exigir(
@@ -45,7 +49,11 @@ export async function baixar(url: string, zip = false) {
 			);
 			return dados;
 		} catch (erro) {
-			if (tentativa >= 2 || !Number.isFinite(pausa) || pausa > 30000)
+			if (
+				tentativa >= http.retentativas ||
+				!Number.isFinite(pausa) ||
+				pausa > http.esperaMaximaMs
+			)
 				throw erro;
 			await esperar(pausa);
 		}

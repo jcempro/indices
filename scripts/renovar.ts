@@ -11,7 +11,7 @@ import {
 } from '../motor/pacote.ts';
 import {
 	cruzar,
-	dataBCB,
+	urlSGS,
 	estender,
 	normalizar,
 	type Amostra,
@@ -35,13 +35,7 @@ await Promise.all(
 			let corte = fim,
 				amostra: Amostra;
 			if (Object.hasOwn(cfg.sgs, id)) {
-				const url =
-					cfg.provedores.sgs +
-					id +
-					'/dados?formato=json&dataInicial=' +
-					dataBCB(mes(x.m) - 1) +
-					'&dataFinal=' +
-					dataBCB(fim);
+				const url = urlSGS(id, mes(x.m) - 1, fim);
 				amostra = normalizar(id, await json(url));
 				if (id === '433') {
 					const [ibge] = await json(cfg.provedores.ibge);

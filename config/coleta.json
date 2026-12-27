@@ -1,0 +1,16 @@
+{
+  "http": {
+    "json": { "bytes": 131072, "prazoMs": 10000 },
+    "zip": { "bytes": 8388608, "prazoMs": 30000 },
+    "retentativas": 2, "intervaloMs": 1000, "esperaMaximaMs": 30000
+  },
+  "sgs": { "paralelas": 3, "mesesIniciais": 124, "bloco": 120, "blocoDiario": 36 },
+  "cvm": {
+    "base": "https://dados.cvm.gov.br/dados/FI/DOC/LAMINA/DADOS/",
+    "inicioDiretorioAtual": 2019,
+    "prazoExtracaoMs": 15000,
+    "bytesExtraidos": 67108864,
+    "rotulos": { "IBOVESPA": "ibov", "SP500 BR": "sp500", "IDIV": "idiv", "IFIX": "ifix" }
+  },
+  "documentacaoIFIX": "https://www.b3.com.br/pt_br/market-data-e-indices/indices/indices-de-segmentos-e-setoriais/indice-de-fundos-de-investimentos-imobiliarios-ifix.htm"
+}

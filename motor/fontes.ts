@@ -3,6 +3,24 @@ import { dataMes, escala, exigir, mes } from './calculo.ts';
 import type { Serie } from './pacote.ts';
 
 export type Amostra = Map<number, number>;
+export function urlSGS(
+	id: number | string,
+	inicio: number,
+	fim: number,
+) {
+	exigir(
+		/^\d+$/.test(String(id)) && inicio <= fim,
+		'Consulta SGS inválida',
+	);
+	return (
+		cfg.provedores.sgs +
+		id +
+		'/dados?formato=json&dataInicial=' +
+		dataBCB(inicio) +
+		'&dataFinal=' +
+		dataBCB(fim)
+	);
+}
 export function normalizar(
 	id: string,
 	linhas: { data: string; dataFim?: string; valor: string }[],

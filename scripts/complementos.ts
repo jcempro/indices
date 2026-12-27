@@ -1,8 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
-import cfg from '../config/indicadores.json' with { type: 'json' };
+import coleta from '../config/coleta.json' with { type: 'json' };
 import fontes from '../config/complementos.json' with { type: 'json' };
 import { fechado, mes, exigir, dataMes } from '../motor/calculo.ts';
-import { dataBCB } from '../motor/fontes.ts';
+import { urlSGS } from '../motor/fontes.ts';
 import { hash, type Serie } from '../motor/pacote.ts';
 import {
 	lerSGS,
@@ -26,18 +26,19 @@ const t = Date.now(),
 	fim = fechado(t);
 const series: Record<string, Serie> = {};
 async function obter(id: string, sgs: number) {
-	const inicio = anterior[id] ? mes(anterior[id].m) - 1 : fim - 123;
+	const inicio =
+		anterior[id] ?
+			mes(anterior[id].m) - 1
+		:	fim - coleta.sgs.mesesIniciais + 1;
 	const linhas = [];
 	for (let i = inicio; i <= fim; ) {
-		const j = Math.min(i + (id === 'tr' ? 35 : 119), fim);
-		const url =
-			cfg.provedores.sgs +
-			sgs +
-			'/dados?formato=json&dataInicial=' +
-			dataBCB(i) +
-			'&dataFinal=' +
-			dataBCB(j);
-		const bloco = await json(url);
+		const j = Math.min(
+			i +
+				(id === 'tr' ? coleta.sgs.blocoDiario : coleta.sgs.bloco) -
+				1,
+			fim,
+		);
+		const bloco = await json(urlSGS(sgs, i, j));
 		exigir(Array.isArray(bloco), 'Formato SGS');
 		linhas.push(...bloco);
 		i = j + 1;
@@ -51,9 +52,9 @@ async function obter(id: string, sgs: number) {
 }
 let ok = 0;
 const ids = Object.keys(fontes) as (keyof typeof fontes)[];
-for (let i = 0; i < ids.length; i += 3) {
+for (let i = 0; i < ids.length; i += coleta.sgs.paralelas) {
 	await Promise.all(
-		ids.slice(i, i + 3).map(async (id) => {
+		ids.slice(i, i + coleta.sgs.paralelas).map(async (id) => {
 			try {
 				series[id] = await obter(id, fontes[id].sgs);
 				ok++;

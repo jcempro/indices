@@ -3,13 +3,14 @@ import { mes, dataMes, exigir } from '../motor/calculo.ts';
 import { validarEntrega } from '../motor/pacote.ts';
 import {
 	normalizar,
-	dataBCB,
+	urlSGS,
 	cruzar,
 	type Amostra,
 } from '../motor/fontes.ts';
 import { json } from './http.ts';
 import { bolsas } from './bolsas.ts';
 import cfg from '../config/indicadores.json' with { type: 'json' };
+import coleta from '../config/coleta.json' with { type: 'json' };
 const { pacote } = validarEntrega(
 	readFileSync('dados/indicadores.json'),
 	false,
@@ -20,14 +21,10 @@ for (const [id, x] of Object.entries(pacote.d)) {
 			fim = mes(x.m),
 			inicio = fim + 1 - x.a.length;
 		for (let i = inicio; i <= fim; ) {
-			const ultimo = Math.min(i + (id === '195' ? 35 : 119), fim);
-			const url =
-				cfg.provedores.sgs +
-				id +
-				'/dados?formato=json&dataInicial=' +
-				dataBCB(i) +
-				'&dataFinal=' +
-				dataBCB(ultimo);
+			const bloco =
+				id === '195' ? coleta.sgs.blocoDiario : coleta.sgs.bloco;
+			const ultimo = Math.min(i + bloco - 1, fim);
+			const url = urlSGS(id, i, ultimo);
 			for (const [k, v] of normalizar(id, await json(url)))
 				amostra.set(k, v);
 			i = ultimo + 1;
