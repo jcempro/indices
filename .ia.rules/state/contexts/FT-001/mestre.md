@@ -15,3 +15,5 @@ Adendo 11, usuário, 27/12/2026, SHA-256 d6a2c6bccaff03a88b44657f49fefbfcf59690d
 Adendo 12, usuário, 27/12/2026. FT-002 rege os comparativos e FT-001 preserva os indicadores individuais, alinha períodos e testa a publicação conjunta. SHA-256 de adendo-12.md e grafico.png, respectivamente, 411efaf0907f6e2ec54e698a8bba3431a118e6e478c754c79878ed6088b0a741 e 3b894705513f55d7ce9c3621a07bc44e9f0a31ad66f8b28ce7e332025163257d.
 
 Adendo 13, usuário, 27/12/2026, SHA-256 bc71c2a794656426d6bf27c509b4f509e4475848921df4c76b20cd1860299c57. Na mesma entrega, FT-002 e FT-001 exigem a distinção de autoria e da natureza dos dados no primeiro parágrafo.
+
+Adendo 14, usuário, 27/12/2026, SHA-256 6263d4b1e2a6e20c143d5376ded49aa279512f1a34f4094f33db5d244becb720. FT-002 e FT-001 distinguem métrica histórica de origem oficial e publicação direta da fonte.

@@ -1,0 +1,1 @@
+Qualquer métrica matemática, por ser verificavel e baseada unicamente em fontes oficiais DEVE ficar esclarecida como sendo um valor calculado, matematicamente, das fontes, ou seja o dado por tabela é oficial também, apenas não foi fornecido explicitamente.
