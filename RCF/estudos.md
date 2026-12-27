@@ -1,5 +1,7 @@
 # Estudos e fronteiras de uso
 
+Pelo [adendo 17](../.ia.rules/state/requests/FT-001/adendo-17.md), `Machinelearning.desempenho` v1 contém `versao`, `unidade` (pp) e `indices`. O catálogo reúne todos os IDs com aprendizado e a série apenas o seu. Cada entrada resume o teste histórico da regra de seleção, com número de decisões `n`, última origem `fim` e chaves de prazo em meses. Para cada prazo, publicar MAE da regra (`mae`), MAE da referência (`base`) e erro médio assinado (`vies`) em pontos percentuais. Calcular `ganho` em fração como 1 − MAE da regra / MAE da referência antes de arredondar os quatro valores a seis casas. Sem teste, entrada nula. Com denominador zero, ganho nulo. Não inferir probabilidade de acerto.
+
 ## Modelos da issue 1 e I5–9
 
 JSONs UTF-8 compactos mensal e anual, ordenados em 120 meses e 10 blocos consecutivos de 12, última competência explícita. Catálogo de 17 códigos. Identificar fração, escala, moeda, metodologia e disponibilidade. Recusar janelas incompletas para cálculo, indicar insuficiência. Orçamento em bytes é estimativa, medir a serialização. Calcular média, mediana, desvio padrão populacional, mínimo, máximo e variância populacional nas últimas 60/120 observações mensais e de novo em 5/10 anuais. Sem inventar limites não homologados.
