@@ -1,0 +1,1 @@
+Somente após concluir tudo, e antes de efetivamente publicar o site, edite o readme.md para ficar aderente ao padrão da indústria, incluindo flags (pass, test, language, ...) e outras estruturas, oganização necessárias.
