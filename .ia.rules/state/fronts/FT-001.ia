@@ -1,3 +1,4 @@
 FT-001|tipo=código|criado_em=2026-12-22T17:05:56-03:00|nome=Indicadores e distribuição|escopo=Técnico|prioridade=alta|status=em desenvolvimento|depende=FT-002
 origem=#1,#2,I30|detalhe=frentes/FT-001.json|aceite=RCF.md|etapa=6/6|tarefa=2/2
 Adendo 26 publicado em e7efaa8. 27 séries, 4 pilotos e avaliação em operacao/cruzamento.md. Aguardar divulgações reais. BEI sem fonte aberta compatível, IFIX e I30 pendentes. Edições locais preservadas.
+Adendos 27–28 em requests/FT-001. Identidade aprovada. Plano em contexts/FT-001/mestre.md, aceite em RCF/distribuicao.md.
