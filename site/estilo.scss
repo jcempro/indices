@@ -66,16 +66,24 @@ a:hover {
 	text-decoration: underline;
 }
 .marca {
-	font-weight: 750;
-	font-size: 25px;
-	letter-spacing: -1px;
-	gap: 0.55rem;
+	width: 147.2px;
+	flex-shrink: 0;
+}
+.marca img {
+	width: 100%;
+	height: auto;
+}
+.marca .positiva,
+.claro .marca .negativa {
+	display: none;
+}
+.claro .marca .positiva {
+	display: block;
 }
 .marca,
 nav a {
 	color: var(--ink);
 }
-.marca svg,
 .selo {
 	color: var(--hi);
 }
@@ -442,7 +450,7 @@ details p {
 		gap: 0.6rem;
 	}
 	.marca {
-		font-size: 21px;
+		width: 128.8px;
 	}
 	table {
 		font-size: 13px;

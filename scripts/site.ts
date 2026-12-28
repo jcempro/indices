@@ -17,6 +17,7 @@ import { validarClientes } from '../motor/legado.ts';
 import { validarTR } from '../site/consulta-legada.ts';
 import { desempenho } from '../site/desempenho.ts';
 import { origem } from '../site/origem.ts';
+import { identidade } from '../site/marca.ts';
 
 const [arquivo, saida, ref = 'origin/main'] = process.argv.slice(2);
 exigir(
@@ -126,6 +127,9 @@ gravar('dist/indices-v1.json', legado('dist/indices.json'));
 gravar('.nojekyll', '');
 gravar('CNAME', legado('CNAME'));
 gravar('anbima-cpa.svg', readFileSync('site/anbima-cpa.svg'));
+mkdirSync(join(out, 'marca'));
+for (const nome of identidade)
+	gravar(nome, readFileSync(join('site', nome)));
 const demo = legado('index.html').toString();
 const carregador = /<script>[^<]*assets\/js\/main\.js[^<]*<\/script>/;
 exigir(carregador.test(demo), 'Revisar carregador legado');

@@ -1,0 +1,21 @@
+{
+  "name": "Índices · Indicadores econômicos",
+  "short_name": "Índices",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "display": "browser",
+  "theme_color": "#0B1419",
+  "background_color": "#0B1419",
+  "icons": [
+    {
+      "src": "/marca/icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/marca/icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}

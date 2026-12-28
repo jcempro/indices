@@ -1,0 +1,5 @@
+marca/* text eol=lf
+marca/*.woff2 binary
+marca/*.png binary
+favicon.ico binary
+site.webmanifest text eol=lf

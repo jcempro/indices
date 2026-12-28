@@ -1,10 +1,56 @@
 <!doctype html>
 <html lang="pt-BR" id="topo"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Índices · API estática de indicadores econômicos</title>
-<meta name="description" content="API estática com séries econômicas em JSON compacto. Atualização semanal, fontes oficiais e reconhecidas, exemplos de uso e gráficos interativos.">
+<title>Índices | API de indicadores econômicos em JSON</title>
+<meta name="description" content="Consulte IPCA, Selic e outras séries econômicas em JSON. Compare históricos em gráficos e tabelas, confira as fontes e integre a API com exemplos de uso.">
+<link rel="canonical" href="https://indices.jcem.pro/">
+<link rel="icon" href="favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" href="marca/icone-96.png" type="image/png" sizes="96x96">
+<link rel="icon" href="marca/icone.svg" type="image/svg+xml" sizes="any">
+<link rel="apple-touch-icon" href="marca/icone-180.png" sizes="180x180">
+<link rel="manifest" href="site.webmanifest">
+<meta name="theme-color" content="#0B1419">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:site_name" content="Índices">
+<meta property="og:url" content="https://indices.jcem.pro/">
+<meta property="og:title" content="Índices | API de indicadores econômicos em JSON">
+<meta property="og:description" content="Consulte IPCA, Selic e outras séries econômicas em JSON. Compare históricos em gráficos e tabelas, confira as fontes e integre a API com exemplos de uso.">
+<meta property="og:image" content="https://indices.jcem.pro/marca/social.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Índices em branco com três barras e acento verde sobre fundo azul-petróleo.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Índices | API de indicadores econômicos em JSON">
+<meta name="twitter:description" content="Consulte IPCA, Selic e outras séries econômicas em JSON. Compare históricos em gráficos e tabelas, confira as fontes e integre a API com exemplos de uso.">
+<meta name="twitter:image" content="https://indices.jcem.pro/marca/social.png">
+<meta name="twitter:image:alt" content="Índices em branco com três barras e acento verde sobre fundo azul-petróleo.">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "Índices",
+  "inLanguage": "pt-BR",
+  "url": "https://indices.jcem.pro/",
+  "description": "Consulte IPCA, Selic e outras séries econômicas em JSON. Compare históricos em gráficos e tabelas, confira as fontes e integre a API com exemplos de uso.",
+  "image": [
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/simbolo-positiva-128.png","width":128,"height":128},
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/simbolo-positiva-512.png","width":512,"height":512},
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/simbolo-positiva-2048.png","width":2048,"height":2048},
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/horizontal-positiva-460.png","width":460,"height":100},
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/horizontal-positiva-1380.png","width":1380,"height":300},
+    {"@type":"ImageObject","url":"https://indices.jcem.pro/marca/horizontal-positiva-2760.png","width":2760,"height":600}
+  ],
+  "about": {
+    "@type": "Brand",
+    "name": "Índices",
+    "logo": ["https://indices.jcem.pro/marca/horizontal-positiva.svg", "https://indices.jcem.pro/marca/simbolo-positiva.svg"]
+  }
+}
+</script>
 <link rel="stylesheet" href="estilo.css"><script defer src="lab.js"></script></head>
-<body><header><a class="marca" href="#topo"><svg aria-hidden="true" width="32" height="30" viewBox="0 0 32 30"><path stroke="currentColor" stroke-width="6" d="M4 28V16M15 28V3M26 28V10"/></svg>índices</a>
+<body><header><a class="marca" href="#topo" aria-label="Índices, voltar ao topo"><img class="negativa" src="marca/horizontal-negativa.svg" width="460" height="100" alt="Índices"><img class="positiva" src="marca/horizontal-positiva.svg" width="460" height="100" alt="Índices"></a>
 <nav aria-label="Principal"><a href="#api">Usar a API</a><a href="#series">Séries</a><a href="#aprendizado">Aprendizado</a><a href="#sobre">Sobre</a><a href="https://github.com/jcempro/indices/tree/dev">GitHub ↗</a><button id="tema" hidden aria-label="Alternar tema">☼</button></nav></header>
 <main><p class="selo">JSON &nbsp; / &nbsp; ATUALIZAÇÃO SEMANAL &nbsp; / &nbsp; IPCA {{corte}}</p>
 <h1>API de indicadores econômicos</h1>
@@ -132,4 +178,4 @@ if (resultado) {
 <pre lang="en">{{licencaPreact}}</pre></details>
 <div class="links"><a href="https://github.com/jcempro/indices/archive/refs/heads/dev.zip">Baixar código-fonte (ZIP) ↓</a></div>
 </section></main>
-<footer><a href="legado.html">Demonstração anterior ↗</a><a href="#topo">Voltar ao topo ↑</a></footer></body></html>
+<footer><a href="legado.html">Demonstração anterior ↗</a><a href="marca/">Manual da marca</a><a href="#topo">Voltar ao topo ↑</a></footer></body></html>

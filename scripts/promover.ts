@@ -16,6 +16,7 @@ import { modelos } from '../motor/modelos.ts';
 import { validarTR } from '../site/consulta-legada.ts';
 import { desempenho } from '../site/desempenho.ts';
 import { origem } from '../site/origem.ts';
+import { identidade } from '../site/marca.ts';
 
 const [modo, confirmado] = process.argv.slice(2);
 assert(['ensaiar', 'preparar', 'promover'].includes(modo));
@@ -79,6 +80,7 @@ if (main !== '142502fd7e149278f40cdc38a79e3215b3d85b7a') {
 	);
 }
 const arquivos = [
+	...identidade,
 	'.nojekyll',
 	'CNAME',
 	'index.html',
@@ -119,6 +121,10 @@ const lista = readdirSync(pasta, {
 assert.deepEqual(lista.sort(), arquivos.sort());
 assert.equal(ler('CNAME').toString().trim(), 'indices.jcem.pro');
 const html = ler('index.html').toString();
+for (const nome of identidade)
+	assert.deepEqual(ler(nome), executar(['show', fonte + ':site/' + nome]), nome);
+assert(html.includes('href="marca/"'));
+assert(html.includes('https://indices.jcem.pro/marca/social.png'));
 assert(html.includes(pacote.h) && html.includes(complementos.h));
 assert(!html.includes('{{'));
 assert(!html.includes('api/v1/aprendizado/'));
